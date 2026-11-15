@@ -38,7 +38,8 @@ void setup( void )
     /* INFO:    The begin() method has two more parameters with default values.
      *          The following line shows the optional parameters to set the 
      *          serial interface we want to use and its configuration.
-     *          e.g.: ModbusClient.begin( 9600, &Serial, SERIAL_8N1 ); */
+     *          e.g.: ModbusClient.begin( 9600, &Serial, SERIAL_8N1 );
+     */
     ModbusClient.begin( 9600 );
 
     /* The following functions can be used to get and set various timings.
@@ -47,8 +48,8 @@ void setup( void )
      *          Inter Frame Delay are calculated automatically, based on the
      *          baud rate and the serial bit configuration.
      *          The Response Timeout and the Turnaround Delay have default
-     *          values which can be found in SerialModbusConfig.h. */
-
+     *          values which can be found in SerialModbusConfig.h.
+     */
     // uint32_t interCharacterTimeout = ModbusClient.getInterCharacterTimeout();
     // ModbusClient.setInterCharacterTimeout( interCharacterTimeout );
 
@@ -74,14 +75,16 @@ void loop( void )
         /* React to a possible request error - e.g. in conjunction with one of
          * the following methods:
          *      - ModbusClient.getExceptionString( result );
-         *      - ModbusClient.getLastExceptionString(); */
+         *      - ModbusClient.getLastExceptionString();
+         */
     }
 
     ModbusClient.setRequest( &requestMap[ 1 ] );
     if( ModbusClient.process() == MB_OK )
     {
         /* Instead of a callback function, we can also react here to the result
-         * of a successful request. */
+         * of a successful request.
+         */
         if( data == 0 )
         {
             data = 1;

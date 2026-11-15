@@ -62,6 +62,11 @@ typedef enum MB_AddressType_e MB_AddressType_t;
                                       ( ( TYPE ) == ADDR_HOLDING_REGISTER ) || \
                                       ( ( TYPE ) == ADDR_INPUT_REGISTER   ) )
 
+#define ADDR_BIT_READ_WRITE         ADDR_COIL
+#define ADDR_BIT_READ_ONLY          ADDR_DISCRETE_INPUT
+#define ADDE_REGISTER_READ_WRITE    ADDR_HOLDING_REGISTER
+#define ADDR_REGISTER_READ_ONLY     ADDR_INPUT_REGISTER
+
 /*----------------------------------------------------------------------------*/
 
 struct MB_Address_s
