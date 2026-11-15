@@ -220,9 +220,9 @@ MB_Status_t SerialModbusServer::checkAddressMap( void )
                 return MB_SERVER_ADDR_DATA;
             }
 
-            if( pxAddressMap[ a ].dataSize == 0 )
+            if( pxAddressMap[ a ].quantity == 0 )
             {
-                return MB_SERVER_ADDR_DATA_SIZE;
+                return MB_SERVER_ADDR_QUANTITY;
             }
 
             a++;
@@ -245,8 +245,8 @@ MB_Status_t SerialModbusServer::checkAddressMap( void )
                     {
                         /* Simplified representation of the algorithm :
                          * ( b[ 0 ] > a[ n-1 ] ) NOR ( a[ 0 ] > b[ n-1 ] ) */
-                        if( !( ( pxAddressMap[ b ].address > ( pxAddressMap[ a ].address + pxAddressMap[ a ].dataSize - 1 ) ) ||
-                               ( pxAddressMap[ a ].address > ( pxAddressMap[ b ].address + pxAddressMap[ b ].dataSize - 1 ) ) ) )
+                        if( !( ( pxAddressMap[ b ].address > ( pxAddressMap[ a ].address + pxAddressMap[ a ].quantity - 1 ) ) ||
+                               ( pxAddressMap[ a ].address > ( pxAddressMap[ b ].address + pxAddressMap[ b ].quantity - 1 ) ) ) )
                         {
                             return MB_SERVER_ADDR_OVERLAP;
                         }
@@ -719,7 +719,7 @@ MB_Status_t SerialModbusServer::xCheckRequest( uint16_t usReqAddress, MB_Functio
             if( pxAddressMap[ xAddressMapIndex ].addressType == xReqAddressType )
             {
                 if( ( usReqAddress >= pxAddressMap[ xAddressMapIndex ].address ) &&
-                    ( usReqAddress < ( pxAddressMap[ xAddressMapIndex ].address + ( uint16_t ) pxAddressMap[ xAddressMapIndex ].dataSize ) ) )
+                    ( usReqAddress < ( pxAddressMap[ xAddressMapIndex ].address + ( uint16_t ) pxAddressMap[ xAddressMapIndex ].quantity ) ) )
                 {
                     /* Reset the exception which was set from start. */
                     return MB_OK;
@@ -743,7 +743,7 @@ void SerialModbusServer::vHandlerFC03_04( void )
     {
         xOffset = ( size_t ) usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address;
 
-        if( ( ( size_t ) usREQUEST_QUANTITY + xOffset ) <= pxAddressMap[ xAddressMapIndex ].dataSize )
+        if( ( ( size_t ) usREQUEST_QUANTITY + xOffset ) <= pxAddressMap[ xAddressMapIndex ].quantity )
         {
             for( size_t i = 0; i < ( size_t ) usREQUEST_QUANTITY; i++ )
             {
@@ -1333,7 +1333,7 @@ void SerialModbusServer::vHandlerFC16( void )
         {
             xOffset = ( size_t ) ( usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address );
 
-            if( ( ( size_t ) usREQUEST_QUANTITY + xOffset ) <= pxAddressMap[ xAddressMapIndex ].dataSize )
+            if( ( ( size_t ) usREQUEST_QUANTITY + xOffset ) <= pxAddressMap[ xAddressMapIndex ].quantity )
             {
                 for( size_t i = 0; i < ( size_t ) usREQUEST_QUANTITY; i++ )
                 {
@@ -1374,15 +1374,15 @@ void SerialModbusServer::vHandlerFC16( void )
 }
 /*----------------------------------------------------------------------------*/
 
-bool SerialModbusServer::bCreateAddress( uint8_t ucId, MB_AddressType_t xAddressType, uint16_t usAddress, size_t xDataSize, MB_Callback_f fCallback )
+bool SerialModbusServer::bCreateAddress( uint8_t ucId, MB_AddressType_t xAddressType, uint16_t usAddress, size_t xQuantity, MB_Callback_f fCallback )
 {
     MB_Address_t * pxAddressMapTmp = NULL;
 
     if( ( ucId == configMB_ID_BROADCAST ) || ( ucId > configMB_ID_SERVER_MAX ) ||
         ( IS_ADDRESS_TYPE( xAddressType ) == false ) ||
         ( bFindAddress( ucId, xAddressType, usAddress ) == true ) ||
-        ( bFindAddress( ucId, xAddressType, usAddress + ( uint16_t ) xDataSize - 1 ) == true ) ||
-        ( xDataSize == 0 ) ||
+        ( bFindAddress( ucId, xAddressType, usAddress + ( uint16_t ) xQuantity - 1 ) == true ) ||
+        ( xQuantity == 0 ) ||
         ( bAddressMapLock == true ) )
     {
         return false;
@@ -1406,11 +1406,11 @@ bool SerialModbusServer::bCreateAddress( uint8_t ucId, MB_AddressType_t xAddress
     {
         if( ( xAddressType == ADDR_COIL ) || ( xAddressType == ADDR_DISCRETE_INPUT ) )
         {
-            pxAddressMapTmp[ xAddressMapSize - 1 ].data = ( uint8_t * ) calloc( mbBITS_TO_BYTES( xDataSize ), sizeof( uint8_t ) );
+            pxAddressMapTmp[ xAddressMapSize - 1 ].data = ( uint8_t * ) calloc( mbBITS_TO_BYTES( xQuantity ), sizeof( uint8_t ) );
         }
         else /* if( ( xAddressType == ADDR_HOLDING_REGISTER ) || ( xAddressType == ADDR_INPUT_REGISTER ) ) */
         {
-            pxAddressMapTmp[ xAddressMapSize - 1 ].data = ( uint16_t * ) calloc( xDataSize, sizeof( uint16_t ) );
+            pxAddressMapTmp[ xAddressMapSize - 1 ].data = ( uint16_t * ) calloc( xQuantity, sizeof( uint16_t ) );
         }
 
         if( pxAddressMapTmp[ xAddressMapSize - 1 ].data != NULL )
@@ -1420,7 +1420,7 @@ bool SerialModbusServer::bCreateAddress( uint8_t ucId, MB_AddressType_t xAddress
 #endif
             pxAddressMapTmp[ xAddressMapSize - 1 ].addressType = xAddressType;
             pxAddressMapTmp[ xAddressMapSize - 1 ].address = usAddress;
-            pxAddressMapTmp[ xAddressMapSize - 1 ].dataSize = xDataSize;
+            pxAddressMapTmp[ xAddressMapSize - 1 ].quantity = xQuantity;
             pxAddressMapTmp[ xAddressMapSize - 1 ].callback = fCallback;
 
             ( void ) bClearAddressMapEntry( &pxAddressMapTmp[ xAddressMapSize ] );
@@ -1461,7 +1461,7 @@ bool SerialModbusServer::bGetAddressBit( uint8_t ucId, MB_AddressType_t xAddress
             {
 #endif
                 if( ( usAddress >= pxAddressMap[ i ].address ) &&
-                    ( usAddress < ( pxAddressMap[ i ].address + ( uint16_t ) pxAddressMap[ i ].dataSize ) ) &&
+                    ( usAddress < ( pxAddressMap[ i ].address + ( uint16_t ) pxAddressMap[ i ].quantity ) ) &&
                     ( pxAddressMap[ i ].addressType == xAddressType ) )
                 {
                     xOffset = ( usAddress - pxAddressMap[ i ].address ) / 8;
@@ -1505,7 +1505,7 @@ bool SerialModbusServer::bSetAddressBit( uint8_t ucId, MB_AddressType_t xAddress
             {
 #endif
                 if( ( usAddress >= pxAddressMap[ i ].address ) &&
-                    ( usAddress < ( pxAddressMap[ i ].address + ( uint16_t ) pxAddressMap[ i ].dataSize ) ) &&
+                    ( usAddress < ( pxAddressMap[ i ].address + ( uint16_t ) pxAddressMap[ i ].quantity ) ) &&
                     ( pxAddressMap[ i ].addressType == xAddressType ) )
                 {
                     xOffset = ( usAddress - pxAddressMap[ i ].address ) / 8;
@@ -1548,7 +1548,7 @@ bool SerialModbusServer::bGetAddressWord( uint8_t ucId, MB_AddressType_t xAddres
             {
 #endif
                 if( ( usAddress >= pxAddressMap[ i ].address ) &&
-                    ( usAddress < ( pxAddressMap[ i ].address + ( uint16_t ) pxAddressMap[ i ].dataSize ) ) &&
+                    ( usAddress < ( pxAddressMap[ i ].address + ( uint16_t ) pxAddressMap[ i ].quantity ) ) &&
                     ( pxAddressMap[ i ].addressType == xAddressType ) )
                 {
                     xOffset = usAddress - pxAddressMap[ i ].address;
@@ -1581,7 +1581,7 @@ bool SerialModbusServer::bSetAddressWord( uint8_t ucId, MB_AddressType_t xAddres
             {
 #endif
                 if( ( usAddress >= pxAddressMap[ i ].address ) &&
-                    ( usAddress < ( pxAddressMap[ i ].address + ( uint16_t ) pxAddressMap[ i ].dataSize ) ) &&
+                    ( usAddress < ( pxAddressMap[ i ].address + ( uint16_t ) pxAddressMap[ i ].quantity ) ) &&
                     ( pxAddressMap[ i ].addressType == xAddressType ) )
                 {
                     xOffset = usAddress - pxAddressMap[ i ].address;
@@ -1601,17 +1601,17 @@ bool SerialModbusServer::bSetAddressWord( uint8_t ucId, MB_AddressType_t xAddres
 
 #if( configMB_SERVER_MULTI_ID == 0 )
 
-    bool SerialModbusServer::createCoil( uint16_t address, size_t dataSize, MB_Callback_f callback )
+    bool SerialModbusServer::createCoils( uint16_t address, size_t quantity, MB_Callback_f callback )
     {
-        return createCoil( configMB_ID_SERVER_MAX, address, dataSize, callback );
+        return createCoils( configMB_ID_SERVER_MAX, address, quantity, callback );
     }
 
 #endif
 /*----------------------------------------------------------------------------*/
 
-bool SerialModbusServer::createCoil( uint8_t id, uint16_t address, size_t dataSize, MB_Callback_f callback )
+bool SerialModbusServer::createCoils( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback )
 {
-    return bCreateAddress( id, ADDR_COIL, address, dataSize, callback );
+    return bCreateAddress( id, ADDR_COIL, address, quantity, callback );
 }
 /*----------------------------------------------------------------------------*/
 
@@ -1649,17 +1649,17 @@ bool SerialModbusServer::setCoil( uint8_t id, uint16_t address, uint16_t value )
 
 #if( configMB_SERVER_MULTI_ID == 0 )
 
-    bool SerialModbusServer::createDiscreteInput( uint16_t address, size_t dataSize, MB_Callback_f callback )
+    bool SerialModbusServer::createDiscreteInputs( uint16_t address, size_t quantity, MB_Callback_f callback )
     {
-        return createDiscreteInput( configMB_ID_SERVER_MAX, address, dataSize, callback );
+        return createDiscreteInputs( configMB_ID_SERVER_MAX, address, quantity, callback );
     }
 
 #endif
 /*----------------------------------------------------------------------------*/
 
-bool SerialModbusServer::createDiscreteInput( uint8_t id, uint16_t address, size_t dataSize, MB_Callback_f callback )
+bool SerialModbusServer::createDiscreteInputs( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback )
 {
-    return bCreateAddress( id, ADDR_DISCRETE_INPUT, address, dataSize, callback );
+    return bCreateAddress( id, ADDR_DISCRETE_INPUT, address, quantity, callback );
 }
 /*----------------------------------------------------------------------------*/
 
@@ -1697,17 +1697,17 @@ bool SerialModbusServer::setDiscreteInput( uint8_t id, uint16_t address, uint16_
 
 #if( configMB_SERVER_MULTI_ID == 0 )
 
-    bool SerialModbusServer::createHoldingRegister( uint16_t address, size_t dataSize, MB_Callback_f callback )
+    bool SerialModbusServer::createHoldingRegisters( uint16_t address, size_t quantity, MB_Callback_f callback )
     {
-        return createHoldingRegister( configMB_ID_SERVER_MAX, address, dataSize, callback );
+        return createHoldingRegisters( configMB_ID_SERVER_MAX, address, quantity, callback );
     }
 
 #endif
 /*----------------------------------------------------------------------------*/
 
-bool SerialModbusServer::createHoldingRegister( uint8_t id, uint16_t address, size_t dataSize, MB_Callback_f callback )
+bool SerialModbusServer::createHoldingRegisters( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback )
 {
-    return bCreateAddress( id, ADDR_HOLDING_REGISTER, address, dataSize, callback );
+    return bCreateAddress( id, ADDR_HOLDING_REGISTER, address, quantity, callback );
 }
 /*----------------------------------------------------------------------------*/
 
@@ -1745,17 +1745,17 @@ bool SerialModbusServer::setHoldingRegister( uint8_t id, uint16_t address, uint1
 
 #if( configMB_SERVER_MULTI_ID == 0 )
 
-    bool SerialModbusServer::createInputRegister( uint16_t address, size_t dataSize, MB_Callback_f callback )
+    bool SerialModbusServer::createInputRegisters( uint16_t address, size_t quantity, MB_Callback_f callback )
     {
-        return createInputRegister( configMB_ID_SERVER_MAX, address, dataSize, callback );
+        return createInputRegisters( configMB_ID_SERVER_MAX, address, quantity, callback );
     }
 
 #endif
 /*----------------------------------------------------------------------------*/
 
-bool SerialModbusServer::createInputRegister( uint8_t id, uint16_t address, size_t dataSize, MB_Callback_f callback )
+bool SerialModbusServer::createInputRegisters( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback )
 {
-    return bCreateAddress( id, ADDR_INPUT_REGISTER, address, dataSize, callback );
+    return bCreateAddress( id, ADDR_INPUT_REGISTER, address, quantity, callback );
 }
 /*----------------------------------------------------------------------------*/
 
@@ -1801,7 +1801,7 @@ bool SerialModbusServer::bClearAddressMapEntry( MB_Address_t * pxAddressMapEntry
         pxAddressMapEntry->addressType = ADDR_MAP_END_ADDRESS_TYPE;
         pxAddressMapEntry->address     = ADDR_MAP_END_ADDRESS;
         pxAddressMapEntry->data        = ADDR_MAP_END_DATA;
-        pxAddressMapEntry->dataSize    = ADDR_MAP_END_DATA_SIZE;
+        pxAddressMapEntry->quantity    = ADDR_MAP_END_QUANTITY;
         pxAddressMapEntry->callback    = ADDR_MAP_END_CALLBACK;
 
         return true;
@@ -1826,7 +1826,7 @@ bool SerialModbusServer::bFindAddress( uint8_t ucId, MB_AddressType_t xAddressTy
                 if( pxAddressMap[ i ].addressType == xAddressType )
                 {
                     if( ( usAddress >= pxAddressMap[ i ].address ) &&
-                        ( usAddress < ( pxAddressMap[ i ].address + ( uint16_t ) pxAddressMap[ i ].dataSize ) ) )
+                        ( usAddress < ( pxAddressMap[ i ].address + ( uint16_t ) pxAddressMap[ i ].quantity ) ) )
                     {
                         return true;
                     }

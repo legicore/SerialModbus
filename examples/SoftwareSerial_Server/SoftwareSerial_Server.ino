@@ -27,7 +27,7 @@ void setup( void )
 
     ModbusServer.begin( 1, 9600, &SerialSW );
 
-    ModbusServer.createHoldingRegister( 1000 );
+    ModbusServer.createHoldingRegisters( 1000, 1 );
 }
 /*----------------------------------------------------------------------------*/
 

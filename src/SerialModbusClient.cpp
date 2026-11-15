@@ -117,7 +117,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
     if( ( request->id > configMB_ID_SERVER_MAX ) ||
         ( request->functionCode == 0x00 ) ||
-        ( request->dataSize == 0 ) )
+        ( request->quantity == 0 ) )
     {
         return xSetException( MB_ILLEGAL_REQUEST );
     }
@@ -137,8 +137,8 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
         {
             if( request->data != NULL )
             {
-                pucRequestFrame[ 4 ] = highByte( request->dataSize );
-                pucRequestFrame[ 5 ] =  lowByte( request->dataSize );
+                pucRequestFrame[ 4 ] = highByte( request->quantity );
+                pucRequestFrame[ 5 ] =  lowByte( request->quantity );
 
                 xRequestLength = 6;
             }
@@ -198,7 +198,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
                     {
                         xRequestLength = 4;
 
-                        for( size_t i = 0; i < request->dataSize; i++ )
+                        for( size_t i = 0; i < request->quantity; i++ )
                         {
                             pucRequestFrame[ 4 + i ] = ( uint8_t ) ( ( char * ) request->data )[ i ];
                             xRequestLength++;
@@ -304,16 +304,16 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
         case FC_WRITE_MULTIPLE_REGISTERS:
         {
             /* Quantity */
-            pucRequestFrame[ 4 ] = highByte( request->dataSize );
-            pucRequestFrame[ 5 ] =  lowByte( request->dataSize );
+            pucRequestFrame[ 4 ] = highByte( request->quantity );
+            pucRequestFrame[ 5 ] =  lowByte( request->quantity );
             /* Byte-Count */
-            pucRequestFrame[ 6 ] = ( uint8_t ) request->dataSize * 2;
+            pucRequestFrame[ 6 ] = ( uint8_t ) request->quantity * 2;
 
             xRequestLength = 7;
 
             if( request->data != NULL )
             {
-                for( size_t i = 0; i < request->dataSize; i++ )
+                for( size_t i = 0; i < request->quantity; i++ )
                 {
                     pucRequestFrame[ ( i * 2 ) + 7 ] = highByte( ( ( uint16_t * ) request->data )[ i ] );
                     pucRequestFrame[ ( i * 2 ) + 8 ] =  lowByte( ( ( uint16_t * ) request->data )[ i ] );
@@ -886,27 +886,33 @@ MB_Status_t SerialModbusClient::sendRequest( uint8_t id, MB_FunctionCode_t funct
 }
 /*----------------------------------------------------------------------------*/
 
-MB_Status_t SerialModbusClient::readHoldingRegister( uint8_t id, uint16_t address, uint16_t * data, size_t quantity, MB_Callback_f callback )
-{
-    return sendRequest( id, FC_READ_HOLDING_REGISTERS, address, data, quantity, callback );
-}
-/*----------------------------------------------------------------------------*/
-
-MB_Status_t SerialModbusClient::readInputRegister( uint8_t id, uint16_t address, uint16_t * data, size_t quantity, MB_Callback_f callback )
-{
-    return sendRequest( id, FC_READ_INPUT_REGISTERS, address, data, quantity, callback );
-}
-/*----------------------------------------------------------------------------*/
-
 MB_Status_t SerialModbusClient::writeSingleCoil( uint8_t id, uint16_t address, uint16_t value, MB_Callback_f callback )
 {
     return sendRequest( id, FC_WRITE_SINGLE_COIL, address, &value, 1, callback );
 }
 /*----------------------------------------------------------------------------*/
 
+MB_Status_t SerialModbusClient::readHoldingRegisters( uint8_t id, uint16_t address, uint16_t * data, size_t quantity, MB_Callback_f callback )
+{
+    return sendRequest( id, FC_READ_HOLDING_REGISTERS, address, data, quantity, callback );
+}
+/*----------------------------------------------------------------------------*/
+
+MB_Status_t SerialModbusClient::readInputRegisters( uint8_t id, uint16_t address, uint16_t * data, size_t quantity, MB_Callback_f callback )
+{
+    return sendRequest( id, FC_READ_INPUT_REGISTERS, address, data, quantity, callback );
+}
+/*----------------------------------------------------------------------------*/
+
 MB_Status_t SerialModbusClient::writeSingleRegister( uint8_t id, uint16_t address, uint16_t value, MB_Callback_f callback )
 {
     return sendRequest( id, FC_WRITE_SINGLE_REGISTER, address, &value, 1, callback );
+}
+/*----------------------------------------------------------------------------*/
+
+MB_Status_t SerialModbusClient::writeMultipleRegisters( uint8_t id, uint16_t address, uint16_t * data, size_t quantity, MB_Callback_f callback )
+{
+    return sendRequest( id, FC_WRITE_MULTIPLE_REGISTERS, address, data, quantity, callback );
 }
 /*----------------------------------------------------------------------------*/
 

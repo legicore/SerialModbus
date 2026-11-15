@@ -86,7 +86,7 @@ static const MB_ExceptionString_t pxExceptionStrings[] = {
 
     /* Non-standard exception codes (server only). */
     { MB_SERVER_ADDR_DATA,                          "SERVER_ADDR_DATA" },
-    { MB_SERVER_ADDR_DATA_SIZE,                     "SERVER_ADDR_DATA_SIZE" },
+    { MB_SERVER_ADDR_QUANTITY,                      "SERVER_ADDR_QUANTITY" },
     { MB_SERVER_ADDR_OVERLAP,                       "SERVER_ADDR_OVERLAP" },
 
     { MB_NOK, "NOK" },

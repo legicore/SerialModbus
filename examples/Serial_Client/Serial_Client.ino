@@ -32,7 +32,7 @@ void loop( void )
     uint16_t data = 0;
 
     ModbusClient.writeSingleRegister( 1, 1000, 1 );
-    ModbusClient.readHoldingRegister( 1, 1000, &data );
+    ModbusClient.readHoldingRegisters( 1, 1000, &data, 1 );
 
     if( data == 1 )
     {
@@ -42,7 +42,7 @@ void loop( void )
     delay( 1000 );
 
     ModbusClient.writeSingleRegister( 1, 1000, 0 );
-    ModbusClient.readHoldingRegister( 1, 1000, &data );
+    ModbusClient.readHoldingRegisters( 1, 1000, &data, 1 );
 
     if( data == 0 )
     {

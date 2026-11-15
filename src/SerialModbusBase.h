@@ -135,7 +135,7 @@ enum MB_Status_e
 
     /* Non-standard exception codes (server only). */
     MB_SERVER_ADDR_DATA                         = 0x50,
-    MB_SERVER_ADDR_DATA_SIZE                    = 0x51,
+    MB_SERVER_ADDR_QUANTITY                     = 0x51,
     MB_SERVER_ADDR_OVERLAP                      = 0x52,
 
     MB_NOK = 0xFE

@@ -77,7 +77,7 @@ struct MB_Address_s
     MB_AddressType_t addressType;
     uint16_t address;
     void * data;
-    size_t dataSize;
+    size_t quantity;
     MB_Callback_f callback;
 };
 
@@ -87,7 +87,7 @@ typedef struct MB_Address_s MB_Address_t;
 #define ADDR_MAP_END_ADDRESS_TYPE    ADDR_NO_DATA
 #define ADDR_MAP_END_ADDRESS         0xFFFF
 #define ADDR_MAP_END_DATA            NULL
-#define ADDR_MAP_END_DATA_SIZE       0
+#define ADDR_MAP_END_QUANTITY        0
 #define ADDR_MAP_END_CALLBACK        NULL
 
 #if( configMB_SERVER_MULTI_ID == 0 )
@@ -95,13 +95,13 @@ typedef struct MB_Address_s MB_Address_t;
     #define MB_ADDRESS_MAP_END      { ADDR_MAP_END_ADDRESS_TYPE, \
                                       ADDR_MAP_END_ADDRESS,      \
                                       ADDR_MAP_END_DATA,         \
-                                      ADDR_MAP_END_DATA_SIZE,    \
+                                      ADDR_MAP_END_QUANTITY,     \
                                       ADDR_MAP_END_CALLBACK }
 
     #define IS_ADDRESS_MAP_END( ENTRY )     ( ( ( ENTRY ).addressType == ADDR_MAP_END_ADDRESS_TYPE ) && \
                                               ( ( ENTRY ).address     == ADDR_MAP_END_ADDRESS      ) && \
                                               ( ( ENTRY ).data        == ADDR_MAP_END_DATA         ) && \
-                                              ( ( ENTRY ).dataSize    == ADDR_MAP_END_DATA_SIZE    ) && \
+                                              ( ( ENTRY ).quantity    == ADDR_MAP_END_QUANTITY     ) && \
                                               ( ( ENTRY ).callback    == ADDR_MAP_END_CALLBACK     ) )
 
 #else
@@ -110,14 +110,14 @@ typedef struct MB_Address_s MB_Address_t;
                                       ADDR_MAP_END_ADDRESS_TYPE, \
                                       ADDR_MAP_END_ADDRESS,      \
                                       ADDR_MAP_END_DATA,         \
-                                      ADDR_MAP_END_DATA_SIZE,    \
+                                      ADDR_MAP_END_QUANTITY,     \
                                       ADDR_MAP_END_CALLBACK }
 
     #define IS_ADDRESS_MAP_END( ENTRY )     ( ( ( ENTRY ).id          == ADDR_MAP_END_ID           ) && \
                                               ( ( ENTRY ).addressType == ADDR_MAP_END_ADDRESS_TYPE ) && \
                                               ( ( ENTRY ).address     == ADDR_MAP_END_ADDRESS      ) && \
                                               ( ( ENTRY ).data        == ADDR_MAP_END_DATA         ) && \
-                                              ( ( ENTRY ).dataSize    == ADDR_MAP_END_DATA_SIZE    ) && \
+                                              ( ( ENTRY ).quantity    == ADDR_MAP_END_QUANTITY     ) && \
                                               ( ( ENTRY ).callback    == ADDR_MAP_END_CALLBACK     ) )
 
 #endif
@@ -158,35 +158,35 @@ public:
     /* Simplified API functions. */
 
 #if( configMB_SERVER_MULTI_ID == 0 )
-    bool createCoil( uint16_t address, size_t dataSize = 1, MB_Callback_f callback = NULL );
+    bool createCoils( uint16_t address, size_t quantity, MB_Callback_f callback = NULL );
     bool getCoil( uint16_t address, uint16_t * data );
     bool setCoil( uint16_t address, uint16_t value );
 
-    bool createDiscreteInput( uint16_t address, size_t dataSize = 1, MB_Callback_f callback = NULL );
+    bool createDiscreteInputs( uint16_t address, size_t quantity, MB_Callback_f callback = NULL );
     bool getDiscreteInput( uint16_t address, uint16_t * data );
     bool setDiscreteInput( uint16_t address, uint16_t value );
 
-    bool createHoldingRegister( uint16_t address, size_t dataSize = 1, MB_Callback_f callback = NULL );
+    bool createHoldingRegisters( uint16_t address, size_t quantity, MB_Callback_f callback = NULL );
     bool getHoldingRegister( uint16_t address, uint16_t * data );
     bool setHoldingRegister( uint16_t address, uint16_t value );
 
-    bool createInputRegister( uint16_t address, size_t dataSize = 1, MB_Callback_f callback = NULL );
+    bool createInputRegisters( uint16_t address, size_t quantity, MB_Callback_f callback = NULL );
     bool getInputRegister( uint16_t address, uint16_t * data );
     bool setInputRegister( uint16_t address, uint16_t value );
 #else
-    bool createCoil( uint8_t id, uint16_t address, size_t dataSize = 1, MB_Callback_f callback = NULL );
+    bool createCoils( uint8_t id, uint16_t address, size_t quantity = 1, MB_Callback_f callback = NULL );
     bool getCoil( uint8_t id, uint16_t address, uint16_t * data );
     bool setCoil( uint8_t id, uint16_t address, uint16_t value );
 
-    bool createDiscreteInput( uint8_t id, uint16_t address, size_t dataSize = 1, MB_Callback_f callback = NULL );
+    bool createDiscreteInputs( uint8_t id, uint16_t address, size_t quantity = 1, MB_Callback_f callback = NULL );
     bool getDiscreteInput( uint8_t id, uint16_t address, uint16_t * data );
     bool setDiscreteInput( uint8_t id, uint16_t address, uint16_t value );
 
-    bool createHoldingRegister( uint8_t id, uint16_t address, size_t dataSize = 1, MB_Callback_f callback = NULL );
+    bool createHoldingRegisters( uint8_t id, uint16_t address, size_t quantity = 1, MB_Callback_f callback = NULL );
     bool getHoldingRegister( uint8_t id, uint16_t address, uint16_t * data );
     bool setHoldingRegister( uint8_t id, uint16_t address, uint16_t value );
 
-    bool createInputRegister( uint8_t id, uint16_t address, size_t dataSize = 1, MB_Callback_f callback = NULL );
+    bool createInputRegisters( uint8_t id, uint16_t address, size_t quantity = 1, MB_Callback_f callback = NULL );
     bool getInputRegister( uint8_t id, uint16_t address, uint16_t * data );
     bool setInputRegister( uint8_t id, uint16_t address, uint16_t value );
 #endif
@@ -231,26 +231,26 @@ private:
 
     /* Simplified API functions. */
 
-    bool bCreateAddress( uint8_t ucId, MB_AddressType_t xAddressType, uint16_t usAddress, size_t xDataSize, MB_Callback_f fCallback );
+    bool bCreateAddress( uint8_t ucId, MB_AddressType_t xAddressType, uint16_t usAddress, size_t xQuantity, MB_Callback_f fCallback );
     bool bGetAddressBit( uint8_t ucId, MB_AddressType_t xAddressType, uint16_t usAddress, uint16_t * pusData );
     bool bSetAddressBit( uint8_t ucId, MB_AddressType_t xAddressType, uint16_t usAddress, uint16_t usValue );
     bool bGetAddressWord( uint8_t ucId, MB_AddressType_t xAddressType, uint16_t usAddress, uint16_t * pusData );
     bool bSetAddressWord( uint8_t ucId, MB_AddressType_t xAddressType, uint16_t usAddress, uint16_t usValue );
 
 #if( configMB_SERVER_MULTI_ID == 0 )
-    bool createCoil( uint8_t id, uint16_t address, size_t dataSize, MB_Callback_f callback );
+    bool createCoils( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback );
     bool getCoil( uint8_t id, uint16_t address, uint16_t * data );
     bool setCoil( uint8_t id, uint16_t address, uint16_t value );
 
-    bool createDiscreteInput( uint8_t id, uint16_t address, size_t dataSize, MB_Callback_f callback );
+    bool createDiscreteInputs( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback );
     bool getDiscreteInput( uint8_t id, uint16_t address, uint16_t * data );
     bool setDiscreteInput( uint8_t id, uint16_t address, uint16_t value );
 
-    bool createHoldingRegister( uint8_t id, uint16_t address, size_t dataSize, MB_Callback_f callback );
+    bool createHoldingRegisters( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback );
     bool getHoldingRegister( uint8_t id, uint16_t address, uint16_t * data );
     bool setHoldingRegister( uint8_t id, uint16_t address, uint16_t value );
 
-    bool createInputRegister( uint8_t id, uint16_t address, size_t dataSize, MB_Callback_f callback );
+    bool createInputRegisters( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback );
     bool getInputRegister( uint8_t id, uint16_t address, uint16_t * data );
     bool setInputRegister( uint8_t id, uint16_t address, uint16_t value );
 #endif

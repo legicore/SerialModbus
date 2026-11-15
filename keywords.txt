@@ -44,8 +44,8 @@ setResponseTimeout	KEYWORD2
 setTurnaroundDelay	KEYWORD2
 
 sendRequest	KEYWORD2
-readHoldingRegister	KEYWORD2
-readInputRegister	KEYWORD2
+readHoldingRegisters	KEYWORD2
+readInputRegisters	KEYWORD2
 writeSingleCoil	KEYWORD2
 writeSingleRegister	KEYWORD2
 readExceptionStaus	KEYWORD2
@@ -59,16 +59,16 @@ diagRegGet	KEYWORD2
 diagRegSet	KEYWORD2
 diagRegClear	KEYWORD2
 
-createCoil	KEYWORD2
+createCoils	KEYWORD2
 getCoil	KEYWORD2
 setCoil	KEYWORD2
-createDiscreteInput	KEYWORD2
+createDiscreteInputs	KEYWORD2
 getDiscreteInput	KEYWORD2
 setDiscreteInput	KEYWORD2
-createHoldingRegister	KEYWORD2
+createHoldingRegisters	KEYWORD2
 getHoldingRegister	KEYWORD2
 setHoldingRegister	KEYWORD2
-createInputRegister	KEYWORD2
+createInputRegisters	KEYWORD2
 getInputRegister	KEYWORD2
 setInputRegister	KEYWORD2
 
@@ -150,7 +150,7 @@ MB_CHECKSUM_CALCULATION	LITERAL1
 MB_NO_REQUEST	LITERAL1
 
 MB_SERVER_ADDR_DATA	LITERAL1
-MB_SERVER_ADDR_DATA_SIZE	LITERAL1
+MB_SERVER_ADDR_QUANTITY	LITERAL1
 MB_SERVER_ADDR_OVERLAP	LITERAL1
 
 MB_NOK	LITERAL1

@@ -25,13 +25,13 @@ void callback( void );
 
 /* INFO:    The names for address data types in Modbus can be a bit confusing
  *          when it comes to the associated access rights. To make the
-  *         definition more simple, the following macros can be used:
-  *
-  *         #define ADDR_BIT_READ_WRITE         ADDR_COIL
-  *         #define ADDR_BIT_READ_ONLY          ADDR_DISCRETE_INPUT
-  *         #define ADDE_REGISTER_READ_WRITE    ADDR_HOLDING_REGISTER
-  *         #define ADDR_REGISTER_READ_ONLY     ADDR_INPUT_REGISTER
-  */
+ *          definition more simple, the following macros can be used:
+ *
+ *          #define ADDR_BIT_READ_WRITE         ADDR_COIL
+ *          #define ADDR_BIT_READ_ONLY          ADDR_DISCRETE_INPUT
+ *          #define ADDE_REGISTER_READ_WRITE    ADDR_HOLDING_REGISTER
+ *          #define ADDR_REGISTER_READ_ONLY     ADDR_INPUT_REGISTER
+ */
 MB_Address_t addressMap[] = {
     { ADDR_HOLDING_REGISTER, 1000, &data, 1, NULL },
     { ADDR_INPUT_REGISTER,   2000, &data, 1, callback },

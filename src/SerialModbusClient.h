@@ -48,7 +48,7 @@ struct MB_Request_s
     MB_FunctionCode_t functionCode;
     uint16_t address;
     void * data;
-    size_t dataSize;
+    size_t quantity;
     MB_Callback_f callback;
 };
 
@@ -58,21 +58,21 @@ typedef struct MB_Request_s MB_Request_t;
 #define REQ_MAP_END_FUNCTION_CODE   ( ( MB_FunctionCode_t ) 0x00 )
 #define REQ_MAP_END_ADDRESS         0xFFFF
 #define REQ_MAP_END_DATA            NULL
-#define REQ_MAP_END_DATA_SIZE       0
+#define REQ_MAP_END_QUANTITY        0
 #define REQ_MAP_END_CALLBACK        NULL
 
 #define MB_REQUEST_MAP_END  { REQ_MAP_END_ID,            \
                               REQ_MAP_END_FUNCTION_CODE, \
                               REQ_MAP_END_ADDRESS,       \
                               REQ_MAP_END_DATA,          \
-                              REQ_MAP_END_DATA_SIZE,     \
+                              REQ_MAP_END_QUANTITY,      \
                               REQ_MAP_END_CALLBACK }
 
 #define IS_REQUEST_MAP_END( ENTRY ) ( ( ( ENTRY ).id           == REQ_MAP_END_ID            ) && \
                                       ( ( ENTRY ).functionCode == REQ_MAP_END_FUNCTION_CODE ) && \
                                       ( ( ENTRY ).address      == REQ_MAP_END_ADDRESS       ) && \
                                       ( ( ENTRY ).data         == REQ_MAP_END_DATA          ) && \
-                                      ( ( ENTRY ).dataSize     == REQ_MAP_END_DATA_SIZE     ) && \
+                                      ( ( ENTRY ).quantity     == REQ_MAP_END_QUANTITY      ) && \
                                       ( ( ENTRY ).callback     == REQ_MAP_END_CALLBACK      ) )
 
 /*----------------------------------------------------------------------------*/
@@ -92,10 +92,11 @@ public:
     /* Simplified API functions. */
 
     MB_Status_t sendRequest( uint8_t id, MB_FunctionCode_t functionCode, uint16_t address, void * data, size_t size, MB_Callback_f callback = NULL );
-    MB_Status_t readHoldingRegister( uint8_t id, uint16_t address, uint16_t * data, size_t quantity = 1, MB_Callback_f callback = NULL );
-    MB_Status_t readInputRegister( uint8_t id, uint16_t address, uint16_t * data, size_t quantity = 1, MB_Callback_f callback = NULL );
     MB_Status_t writeSingleCoil( uint8_t id, uint16_t address, uint16_t value, MB_Callback_f callback = NULL );
+    MB_Status_t readHoldingRegisters( uint8_t id, uint16_t address, uint16_t * data, size_t quantity, MB_Callback_f callback = NULL );
+    MB_Status_t readInputRegisters( uint8_t id, uint16_t address, uint16_t * data, size_t quantity, MB_Callback_f callback = NULL );
     MB_Status_t writeSingleRegister( uint8_t id, uint16_t address, uint16_t value, MB_Callback_f callback = NULL );
+    MB_Status_t writeMultipleRegisters( uint8_t id, uint16_t address, uint16_t * data, size_t quantity, MB_Callback_f callback = NULL );
     MB_Status_t readExceptionStaus( uint8_t id, uint8_t * data, MB_Callback_f callback = NULL );
 
 private:
