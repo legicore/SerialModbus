@@ -86,8 +86,8 @@ public:
     MB_Status_t process( void );
     uint32_t getResponseTimeout( void );
     uint32_t getTurnaroundDelay( void );
-    bool setResponseTimeout( uint32_t timeMs );
-    bool setTurnaroundDelay( uint32_t timeMs );
+    bool setResponseTimeout( uint32_t milliseconds );
+    bool setTurnaroundDelay( uint32_t milliseconds );
 
     /* Simplified API functions. */
 

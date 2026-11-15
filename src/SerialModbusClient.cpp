@@ -82,11 +82,11 @@ uint32_t SerialModbusClient::getTurnaroundDelay( void )
 }
 /*----------------------------------------------------------------------------*/
 
-bool SerialModbusClient::setResponseTimeout( uint32_t timeMs )
+bool SerialModbusClient::setResponseTimeout( uint32_t milliseconds )
 {
-    if( timeMs != 0 )
+    if( milliseconds != 0 )
     {
-        ulResponseTimeoutMs = timeMs;
+        ulResponseTimeoutMs = milliseconds;
         return true;
     }
 
@@ -94,11 +94,11 @@ bool SerialModbusClient::setResponseTimeout( uint32_t timeMs )
 }
 /*----------------------------------------------------------------------------*/
 
-bool SerialModbusClient::setTurnaroundDelay( uint32_t timeMs )
+bool SerialModbusClient::setTurnaroundDelay( uint32_t milliseconds )
 {
-    if( timeMs != 0 )
+    if( milliseconds != 0 )
     {
-        ulTurnaroundDelayMs = timeMs;
+        ulTurnaroundDelayMs = milliseconds;
         return true;
     }
 

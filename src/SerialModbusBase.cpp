@@ -486,11 +486,11 @@ uint32_t SerialModbusBase::getInterFrameDelay( void )
 }
 /*----------------------------------------------------------------------------*/
 
-bool SerialModbusBase::setInterCharacterTimeout( uint32_t timeUs )
+bool SerialModbusBase::setInterCharacterTimeout( uint32_t microseconds )
 {
-    if( timeUs != 0 )
+    if( microseconds != 0 )
     {
-        ulInterCharacterTimeoutUs = timeUs;
+        ulInterCharacterTimeoutUs = microseconds;
         return true;
     }
 
@@ -498,11 +498,11 @@ bool SerialModbusBase::setInterCharacterTimeout( uint32_t timeUs )
 }
 /*----------------------------------------------------------------------------*/
 
-bool SerialModbusBase::setInterFrameDelay( uint32_t timeUs )
+bool SerialModbusBase::setInterFrameDelay( uint32_t microseconds )
 {
-    if( timeUs != 0 )
+    if( microseconds != 0 )
     {
-        ulInterFrameDelayUs = timeUs;
+        ulInterFrameDelayUs = microseconds;
         return true;
     }
 

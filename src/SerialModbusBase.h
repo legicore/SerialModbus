@@ -186,8 +186,8 @@ public:
     const char * getLastExceptionString( void );
     uint32_t getInterCharacterTimeout( void );
     uint32_t getInterFrameDelay( void );
-    bool setInterCharacterTimeout( uint32_t timeUs );
-    bool setInterFrameDelay( uint32_t timeUs );
+    bool setInterCharacterTimeout( uint32_t microseconds );
+    bool setInterFrameDelay( uint32_t microseconds );
     bool setAsciiInputDelimiter( char delimiter );
 
 protected:
