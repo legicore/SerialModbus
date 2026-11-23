@@ -29,7 +29,7 @@ void callback( void );
  *
  *          #define ADDR_BIT_READ_WRITE         ADDR_COIL
  *          #define ADDR_BIT_READ_ONLY          ADDR_DISCRETE_INPUT
- *          #define ADDE_REGISTER_READ_WRITE    ADDR_HOLDING_REGISTER
+ *          #define ADDR_REGISTER_READ_WRITE    ADDR_HOLDING_REGISTER
  *          #define ADDR_REGISTER_READ_ONLY     ADDR_INPUT_REGISTER
  */
 MB_Address_t addressMap[] = {
