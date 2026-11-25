@@ -172,7 +172,6 @@ class SerialModbusBase
 {
 public:
 
-    SerialModbusBase();
     bool begin( uint32_t baud, MB_Serial_t * serial = &SERIAL_PORT_HARDWARE, uint32_t config = configMB_SERIAL_CONF_DEFAULT );
 #if defined( configMB_SERIAL_SW )
     bool begin( uint32_t baud, MB_SWSerial_t * serial );
@@ -192,6 +191,7 @@ public:
 
 protected:
 
+    SerialModbusBase();
     uint8_t pucRequestFrame[ configMB_FRAME_LEN_MAX ];
     uint8_t pucReplyFrame[ configMB_FRAME_LEN_MAX ];
     size_t xRequestLength;
