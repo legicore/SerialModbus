@@ -174,19 +174,19 @@ public:
     bool getInputRegister( uint16_t address, uint16_t * data );
     bool setInputRegister( uint16_t address, uint16_t value );
 #else
-    bool createCoils( uint8_t id, uint16_t address, size_t quantity = 1, MB_Callback_f callback = NULL );
+    bool createCoils( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback = NULL );
     bool getCoil( uint8_t id, uint16_t address, uint16_t * data );
     bool setCoil( uint8_t id, uint16_t address, uint16_t value );
 
-    bool createDiscreteInputs( uint8_t id, uint16_t address, size_t quantity = 1, MB_Callback_f callback = NULL );
+    bool createDiscreteInputs( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback = NULL );
     bool getDiscreteInput( uint8_t id, uint16_t address, uint16_t * data );
     bool setDiscreteInput( uint8_t id, uint16_t address, uint16_t value );
 
-    bool createHoldingRegisters( uint8_t id, uint16_t address, size_t quantity = 1, MB_Callback_f callback = NULL );
+    bool createHoldingRegisters( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback = NULL );
     bool getHoldingRegister( uint8_t id, uint16_t address, uint16_t * data );
     bool setHoldingRegister( uint8_t id, uint16_t address, uint16_t value );
 
-    bool createInputRegisters( uint8_t id, uint16_t address, size_t quantity = 1, MB_Callback_f callback = NULL );
+    bool createInputRegisters( uint8_t id, uint16_t address, size_t quantity, MB_Callback_f callback = NULL );
     bool getInputRegister( uint8_t id, uint16_t address, uint16_t * data );
     bool setInputRegister( uint8_t id, uint16_t address, uint16_t value );
 #endif
