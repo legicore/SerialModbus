@@ -1406,7 +1406,7 @@ bool SerialModbusServer::bCreateAddress( uint8_t ucId, MB_AddressType_t xAddress
     {
         if( ( xAddressType == ADDR_COIL ) || ( xAddressType == ADDR_DISCRETE_INPUT ) )
         {
-            pxAddressMapTmp[ xAddressMapSize - 1 ].data = ( uint8_t * ) calloc( mbBITS_TO_BYTES( xQuantity ), sizeof( uint8_t ) );
+            pxAddressMapTmp[ xAddressMapSize - 1 ].data = ( uint8_t * ) calloc( NBR_OF_BITS_TO_NBR_OF_BYTES( xQuantity ), sizeof( uint8_t ) );
         }
         else /* if( ( xAddressType == ADDR_HOLDING_REGISTER ) || ( xAddressType == ADDR_INPUT_REGISTER ) ) */
         {

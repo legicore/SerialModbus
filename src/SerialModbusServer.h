@@ -123,6 +123,11 @@ typedef struct MB_Address_s MB_Address_t;
 #endif
 /*----------------------------------------------------------------------------*/
 
+#define NBR_OF_BITS_TO_NBR_OF_BYTES( xNbrOfBits ) \
+    ( ( ( xNbrOfBits ) / 8 ) + ( ( ( ( xNbrOfBits ) % 8 ) == 0 ) ? 0 : 1 ) )
+
+/*----------------------------------------------------------------------------*/
+
 class SerialModbusServer : public SerialModbusBase
 {
 public:
