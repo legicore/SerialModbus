@@ -364,7 +364,7 @@ MB_Status_t SerialModbusClient::process( void )
         /* Get the current state and select the associated action. */
         switch( xState )
         {
-            case CLIENT_IDLE : /*---------------------------------------------*/
+            case CLIENT_IDLE: /*----------------------------------------------*/
             {
                 vClearReplyFrame();
 
@@ -402,7 +402,7 @@ MB_Status_t SerialModbusClient::process( void )
                 break;
             }
 
-            case WAITING_TURNAROUND_DELAY : /*--------------------------------*/
+            case WAITING_TURNAROUND_DELAY: /*---------------------------------*/
             {
                 /* Check if the Turnaround Delay has elapsed. */
                 if( bTimeoutTurnaroundDelay() == true )
@@ -415,7 +415,7 @@ MB_Status_t SerialModbusClient::process( void )
                 break;
             }
 
-            case WAITING_FOR_REPLY : /*---------------------------------------*/
+            case WAITING_FOR_REPLY: /*----------------------------------------*/
             {
                 if( xReplyLength < configMB_FRAME_LEN_MAX )
                 {
@@ -514,54 +514,54 @@ MB_Status_t SerialModbusClient::process( void )
                 break;
             }
 
-            case PROCESSING_REPLY : /*----------------------------------------*/
+            case PROCESSING_REPLY: /*-----------------------------------------*/
             {
                 switch( ucREPLY_FUNCTION_CODE )
                 {
 #if( ( configMB_FC03 == 1 ) || ( configMB_FC04 == 1 ) )
-                    case FC_READ_HOLDING_REGISTERS :
-                    case FC_READ_INPUT_REGISTERS :
+                    case FC_READ_HOLDING_REGISTERS:
+                    case FC_READ_INPUT_REGISTERS:
                     {
                         vHandlerFC03_04();
                         break;
                     }
 #endif
 #if( configMB_FC05 == 1 )
-                    case FC_WRITE_SINGLE_COIL :
+                    case FC_WRITE_SINGLE_COIL:
                     {
                         vHandlerFC05();
                         break;
                     }
 #endif
 #if( configMB_FC06 == 1 )
-                    case FC_WRITE_SINGLE_REGISTER :
+                    case FC_WRITE_SINGLE_REGISTER:
                     {
                         vHandlerFC06();
                         break;
                     }
 #endif
 #if( configMB_FC07 == 1 )
-                    case FC_READ_EXCEPTION_STATUS :
+                    case FC_READ_EXCEPTION_STATUS:
                     {
                         vHandlerFC07();
                         break;
                     }
 #endif
 #if( configMB_FC08 == 1 )
-                    case FC_DIAGNOSTIC :
+                    case FC_DIAGNOSTIC:
                     {
                         vHandlerFC08();
                         break;
                     }
 #endif
 #if( configMB_FC16 == 1 )
-                    case FC_WRITE_MULTIPLE_REGISTERS :
+                    case FC_WRITE_MULTIPLE_REGISTERS:
                     {
                         vHandlerFC16();
                         break;
                     }
 #endif
-                    default :
+                    default:
                     {
                         /* The received reply could not be processed, so we
                          * check if it was illegal or an error reply. */
@@ -586,7 +586,7 @@ MB_Status_t SerialModbusClient::process( void )
                 break;
             }
 
-            case PROCESSING_ERROR : /*----------------------------------------*/
+            case PROCESSING_ERROR: /*-----------------------------------------*/
             {
                 vClearRequestFrame();
                 vClearReplyFrame();
@@ -596,7 +596,7 @@ MB_Status_t SerialModbusClient::process( void )
                 break;
             }
 
-            default :
+            default: /*-------------------------------------------------------*/
             {
                 ( void ) xSetException( MB_ILLEGAL_STATE );
                 vSetState( CLIENT_IDLE );
