@@ -368,7 +368,7 @@ MB_Status_t SerialModbusClient::process( void )
             {
                 vClearReplyFrame();
 
-                #if( configMB_MODE == configMB_MODE_ASCII )
+                #if( configMB_MODE == MB_MODE_ASCII )
                 {
                     /* We are in ASCII mode, so we convert the frame to the
                      * ASCII format (this also updates the pdu length). */
@@ -379,10 +379,10 @@ MB_Status_t SerialModbusClient::process( void )
                 ( void ) xSendData( pucRequestFrame, xRequestLength );
 
                 /* Check if we have a broadcast or a normal reqest. */
-#if( configMB_MODE == configMB_MODE_RTU )
+#if( configMB_MODE == MB_MODE_RTU )
                 if( ucREQUEST_ID == configMB_ID_BROADCAST )
 #endif
-#if( configMB_MODE == configMB_MODE_ASCII )
+#if( configMB_MODE == MB_MODE_ASCII )
                 if( ucAsciiToByte( pucRequestFrame[ 1 ], pucRequestFrame[ 2 ] ) == configMB_ID_BROADCAST )
 #endif
                 {
@@ -421,14 +421,14 @@ MB_Status_t SerialModbusClient::process( void )
                 {
                     if( bReceiveByte( pucReplyFrame, &xReplyLength ) == true )
                     {
-                        #if( configMB_MODE == configMB_MODE_RTU )
+                        #if( configMB_MODE == MB_MODE_RTU )
                         {
                             vStartInterFrameDelay();
                             vStartInterCharacterTimeout();
                         }
                         #endif
 
-                        #if( configMB_MODE == configMB_MODE_ASCII )
+                        #if( configMB_MODE == MB_MODE_ASCII )
                         {
                             if( pucReplyFrame[ 0 ] != ( uint8_t ) ':' )
                             {
@@ -457,7 +457,7 @@ MB_Status_t SerialModbusClient::process( void )
                 /* Check if the start of a frame has been received. */
                 if( xReplyLength >= configMB_FRAME_LEN_MIN )
                 {
-                    #if( configMB_MODE == configMB_MODE_RTU )
+                    #if( configMB_MODE == MB_MODE_RTU )
                     {
                         if( bTimeoutInterCharacterTimeout() == true )
                         {
@@ -478,7 +478,7 @@ MB_Status_t SerialModbusClient::process( void )
                     }
                     #endif
 
-                    #if( configMB_MODE == configMB_MODE_ASCII )
+                    #if( configMB_MODE == MB_MODE_ASCII )
                     {
                         /* Check for the end of the ASCII frame which is marked
                          * by a carriage-return ('\r') followed by a variable

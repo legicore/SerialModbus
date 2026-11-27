@@ -23,9 +23,9 @@
 
 /*----------------------------------------------------------------------------*/
 
-#define configMB_MODE_RTU               1
-#define configMB_MODE_ASCII             2
-#define configMB_MODE                   configMB_MODE_RTU
+#define MB_MODE_RTU                     1
+#define MB_MODE_ASCII                   2
+#define configMB_MODE                   MB_MODE_RTU
 
 #define configMB_FRAME_LEN_MIN          3
 #define configMB_FRAME_LEN_MAX          64

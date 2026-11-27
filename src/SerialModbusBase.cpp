@@ -129,7 +129,7 @@ SerialModbusBase::SerialModbusBase()
     vCustomDelayUs = NULL;
 
     xChecksumLength = 2;
-    #if( configMB_MODE == configMB_MODE_ASCII )
+    #if( configMB_MODE == MB_MODE_ASCII )
     {
         xChecksumLength = 1;
     }
@@ -147,7 +147,7 @@ bool SerialModbusBase::begin( uint32_t baud, MB_Serial_t * serial, uint32_t conf
     pxSerial = serial;
     pxSerial->begin( baud, config );
 
-    #if( configMB_MODE == configMB_MODE_RTU )
+    #if( configMB_MODE == MB_MODE_RTU )
     {
         if( bCalculateTimeouts( baud, config ) != true )
         {
@@ -172,7 +172,7 @@ bool SerialModbusBase::begin( uint32_t baud, MB_Serial_t * serial, uint32_t conf
         pxSWSerial = serial;
         pxSWSerial->begin( baud );
 
-        #if( configMB_MODE == configMB_MODE_RTU )
+        #if( configMB_MODE == MB_MODE_RTU )
         {
             if( bCalculateTimeouts( baud, configMB_SERIAL_CONF_DEFAULT ) != true )
             {
@@ -195,7 +195,7 @@ MB_Status_t SerialModbusBase::xSetChecksum( uint8_t * pucFrame, size_t * pxFrame
      * (Id + function code, e.g.: function code 7). */
     if( ( pucFrame != NULL ) && ( *pxFrameLength >= 2 ) )
     {
-        #if( configMB_MODE == configMB_MODE_RTU )
+        #if( configMB_MODE == MB_MODE_RTU )
         {
             usTempChecksum = usCRC16( pucFrame, *pxFrameLength );
             pucFrame[ (*pxFrameLength)++ ] =  lowByte( usTempChecksum );
@@ -205,7 +205,7 @@ MB_Status_t SerialModbusBase::xSetChecksum( uint8_t * pucFrame, size_t * pxFrame
         }
         #endif
 
-        #if( configMB_MODE == configMB_MODE_ASCII )
+        #if( configMB_MODE == MB_MODE_ASCII )
         {
             usTempChecksum = ( uint16_t ) ucLRC( pucFrame, *pxFrameLength );
             pucFrame[ (*pxFrameLength)++ ] = ( uint8_t ) usTempChecksum;
@@ -225,7 +225,7 @@ MB_Status_t SerialModbusBase::xCheckChecksum( uint8_t * pucFrame, size_t xFrameL
 
     if( ( pucFrame != NULL ) && ( xFrameLength >= configMB_FRAME_LEN_MIN ) )
     {
-        #if( configMB_MODE == configMB_MODE_RTU )
+        #if( configMB_MODE == MB_MODE_RTU )
         {
             usTempChecksum = usCRC16( pucFrame, xFrameLength - 2 );
             if( pucFrame[ xFrameLength - 2 ] == lowByte( usTempChecksum ) )
@@ -238,7 +238,7 @@ MB_Status_t SerialModbusBase::xCheckChecksum( uint8_t * pucFrame, size_t xFrameL
         }
         #endif
 
-        #if( configMB_MODE == configMB_MODE_ASCII )
+        #if( configMB_MODE == MB_MODE_ASCII )
         {
             usTempChecksum = ( uint16_t ) ucLRC( pucFrame, xFrameLength - 1 );
             if( pucFrame[ xFrameLength - 1 ] == ( uint8_t ) usTempChecksum )
@@ -562,7 +562,7 @@ size_t SerialModbusBase::xSendData( uint8_t * pucSendBuffer, size_t pxBufferLeng
             xBytesSent = pxSWSerial->write( pucSendBuffer, pxBufferLength );
         }
 #endif
-        #if( configMB_MODE == configMB_MODE_RTU )
+        #if( configMB_MODE == MB_MODE_RTU )
         {
             /* Wait the amount of microseconds for the Inter Frame Delay to let
              * the receiving device detect the end of the frame. */

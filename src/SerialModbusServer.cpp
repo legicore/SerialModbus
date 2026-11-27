@@ -331,7 +331,7 @@ MB_Status_t SerialModbusServer::process( void )
             {
                 if( xReplyLength >= configMB_FRAME_LEN_MIN )
                 {
-                    #if( configMB_MODE == configMB_MODE_ASCII )
+                    #if( configMB_MODE == MB_MODE_ASCII )
                     {
                         /* We are in ASCII mode, so we convert the frame to the
                          * ASCII format (this also updates the pdu length). */
@@ -349,14 +349,14 @@ MB_Status_t SerialModbusServer::process( void )
                     {
                         if( bReceiveByte( pucRequestFrame, &xRequestLength ) == true )
                         {
-                            #if( configMB_MODE == configMB_MODE_RTU )
+                            #if( configMB_MODE == MB_MODE_RTU )
                             {
                                 vStartInterFrameDelay();
                                 vStartInterCharacterTimeout();
                             }
                             #endif
 
-                            #if( configMB_MODE == configMB_MODE_ASCII )
+                            #if( configMB_MODE == MB_MODE_ASCII )
                             {
                                 if( pucRequestFrame[ 0 ] != ( uint8_t ) ':' )
                                 {
@@ -388,7 +388,7 @@ MB_Status_t SerialModbusServer::process( void )
                 /* Check if the start of a frame has been received. */
                 if( xRequestLength >= configMB_FRAME_LEN_MIN )
                 {
-                    #if( configMB_MODE == configMB_MODE_RTU )
+                    #if( configMB_MODE == MB_MODE_RTU )
                     {
                         if( bTimeoutInterCharacterTimeout() == true )
                         {
@@ -425,7 +425,7 @@ MB_Status_t SerialModbusServer::process( void )
                     }
                     #endif
 
-                    #if( configMB_MODE == configMB_MODE_ASCII )
+                    #if( configMB_MODE == MB_MODE_ASCII )
                     {
                         /* Check for the end of the ASCII frame which is marked
                          * by a carriage-return ('\r') followed by a variable
