@@ -327,7 +327,9 @@ MB_Status_t SerialModbusServer::process( void )
         /* Get the current state and select the associated action. */
         switch( xState )
         {
-            case SERVER_IDLE: /*----------------------------------------------*/
+            /*----------------------------------------------------------------*/
+
+            case SERVER_IDLE:
             {
                 if( xReplyLength >= configMB_FRAME_LEN_MIN )
                 {
@@ -474,8 +476,9 @@ MB_Status_t SerialModbusServer::process( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 
-            case CHECKING_REQUEST: /*-----------------------------------------*/
+            case CHECKING_REQUEST:
             {
                 /* We received a valid request that is a broadcast or is
                  * addressed to the Id of this deveice -> Increment the server
@@ -493,8 +496,9 @@ MB_Status_t SerialModbusServer::process( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 
-            case PROCESSING_REQUIRED_ACTION: /*-------------------------------*/
+            case PROCESSING_REQUIRED_ACTION:
             {
 #if( configMB_FC08 == 1 )
                 /* If the Listen Only Mode is active we monitor all bus
@@ -509,6 +513,8 @@ MB_Status_t SerialModbusServer::process( void )
 #endif
                     switch( ucREQUEST_FUNCTION_CODE )
                     {
+                        /*----------------------------------------------------*/
+
 #if( ( configMB_FC03 == 1 ) || ( configMB_FC04 == 1 ) )
                         case FC_READ_HOLDING_REGISTERS:
                         case FC_READ_INPUT_REGISTERS:
@@ -516,6 +522,7 @@ MB_Status_t SerialModbusServer::process( void )
                             vHandlerFC03_04();
                             break;
                         }
+                        /*----------------------------------------------------*/
 #endif
 #if( configMB_FC05 == 1 )
                         case FC_WRITE_SINGLE_COIL:
@@ -523,6 +530,7 @@ MB_Status_t SerialModbusServer::process( void )
                             vHandlerFC05();
                             break;
                         }
+                        /*----------------------------------------------------*/
 #endif
 #if( configMB_FC06 == 1 )
                         case FC_WRITE_SINGLE_REGISTER:
@@ -530,6 +538,7 @@ MB_Status_t SerialModbusServer::process( void )
                             vHandlerFC06();
                             break;
                         }
+                        /*----------------------------------------------------*/
 #endif
 #if( configMB_FC07 == 1 )
                         case FC_READ_EXCEPTION_STATUS:
@@ -537,6 +546,7 @@ MB_Status_t SerialModbusServer::process( void )
                             vHandlerFC07();
                             break;
                         }
+                        /*----------------------------------------------------*/
 #endif
 #if( configMB_FC08 == 1 )
                         case FC_DIAGNOSTIC:
@@ -544,6 +554,7 @@ MB_Status_t SerialModbusServer::process( void )
                             vHandlerFC08();
                             break;
                         }
+                        /*----------------------------------------------------*/
 #endif
 #if( configMB_FC16 == 1 )
                         case FC_WRITE_MULTIPLE_REGISTERS:
@@ -551,6 +562,7 @@ MB_Status_t SerialModbusServer::process( void )
                             vHandlerFC16();
                             break;
                         }
+                        /*----------------------------------------------------*/
 #endif
                         default:
                         {
@@ -594,8 +606,9 @@ MB_Status_t SerialModbusServer::process( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 
-            case FORMATTING_NORMAL_REPLY: /*----------------------------------*/
+            case FORMATTING_NORMAL_REPLY:
             {
                 ucREPLY_ID = ucServerId;
                 xSetChecksum( pucReplyFrame, &xReplyLength );
@@ -605,8 +618,9 @@ MB_Status_t SerialModbusServer::process( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 
-            case FORMATTING_ERROR_REPLY: /*-----------------------------------*/
+            case FORMATTING_ERROR_REPLY:
             {
                 vIncCPT3();
 
@@ -623,8 +637,9 @@ MB_Status_t SerialModbusServer::process( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 
-            default: /*-------------------------------------------------------*/
+            default:
             {
                 #if( configMB_EXT_EXCEPTION_CODES == 1 )
                 {
@@ -936,6 +951,8 @@ void SerialModbusServer::vHandlerFC08( void )
 
     switch( usREQUEST_SUB_FUNCTION_CODE )
     {
+        /*--------------------------------------------------------------------*/
+
 #if( configMB_SFC00 == 1 )
         case SFC_RETURN_QUERY_DATA:
         {
@@ -948,6 +965,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC01 == 1 )
         case SFC_RESTART_COMMUNICATIONS_OPTION:
@@ -978,6 +996,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC02 == 1 )
         case SFC_RETURN_DIAGNOSTIC_REGISTER:
@@ -994,6 +1013,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC03 == 1 )
         case SFC_CHANGE_ASCII_INPUT_DELIMITER:
@@ -1023,6 +1043,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC04 == 1 )
         case SFC_FORCE_LISTEN_ONLY_MODE:
@@ -1038,6 +1059,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC10 == 1 )
         case SFC_CLEAR_COUNTERS_AND_DIAGNOSTIC_REGISTER:
@@ -1056,6 +1078,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC11 == 1 )
         case SFC_RETURN_BUS_MESSAGE_COUNT:
@@ -1072,6 +1095,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC12 == 1 )
         case SFC_RETURN_BUS_COMMUNICATION_ERROR_COUNT:
@@ -1088,6 +1112,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC13 == 1 )
         case SFC_RETURN_BUS_EXCEPTION_ERROR_COUNT:
@@ -1104,6 +1129,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC14 == 1 )
         case SFC_RETURN_SERVER_MESSAGE_COUNT:
@@ -1120,6 +1146,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC15 == 1 )
         case SFC_RETURN_SERVER_NO_RESPONSE_COUNT:
@@ -1136,6 +1163,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC16 == 1 )
         case SFC_RETURN_SERVER_NAK_COUNT:
@@ -1152,6 +1180,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC17 == 1 )
         case SFC_RETURN_SERVER_BUSY_COUNT:
@@ -1168,6 +1197,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC18 == 1 )
         case SFC_RETURN_BUS_CHARACTER_OVERRUN_COUNT:
@@ -1184,6 +1214,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_SFC20 == 1 )
         case SFC_CLEAR_OVERRUN_COUNTER_AND_FLAG:
@@ -1202,6 +1233,7 @@ void SerialModbusServer::vHandlerFC08( void )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
         default:
         {

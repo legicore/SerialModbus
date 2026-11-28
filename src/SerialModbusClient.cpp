@@ -131,6 +131,8 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
     switch( request->functionCode )
     {
+        /*--------------------------------------------------------------------*/
+
 #if( ( configMB_FC03 == 1 ) || ( configMB_FC04 == 1 ) )
         case FC_READ_HOLDING_REGISTERS:
         case FC_READ_INPUT_REGISTERS:
@@ -149,6 +151,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( ( configMB_FC05 == 1 ) || ( configMB_FC06 == 1 ) )
         case FC_WRITE_SINGLE_COIL:
@@ -168,6 +171,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_FC07 == 1 )
         case FC_READ_EXCEPTION_STATUS:
@@ -183,6 +187,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_FC08 == 1 )
         case FC_DIAGNOSTIC:
@@ -191,6 +196,8 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
             switch( request->address )
             {
+                /*------------------------------------------------------------*/
+
 #if( configMB_SFC00 == 1 )
                 case SFC_RETURN_QUERY_DATA:
                 {
@@ -211,6 +218,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
                     break;
                 }
+                /*------------------------------------------------------------*/
 #endif
 #if( configMB_SFC01 == 1 )
                 case SFC_RESTART_COMMUNICATIONS_OPTION:
@@ -227,6 +235,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
                     break;
                 }
+                /*------------------------------------------------------------*/
 #endif
 #if( configMB_SFC03 == 1 )
                 case SFC_CHANGE_ASCII_INPUT_DELIMITER:
@@ -243,6 +252,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
                     break;
                 }
+                /*------------------------------------------------------------*/
 #endif
 #if( configMB_SFC02 == 1 )
                 case SFC_RETURN_DIAGNOSTIC_REGISTER:
@@ -290,6 +300,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
                     break;
                 }
+                /*------------------------------------------------------------*/
 #endif
                 default:
                 {
@@ -299,6 +310,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
 #if( configMB_FC16 == 1 )
         case FC_WRITE_MULTIPLE_REGISTERS:
@@ -328,6 +340,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
 
             break;
         }
+        /*--------------------------------------------------------------------*/
 #endif
         default:
         {
@@ -364,7 +377,9 @@ MB_Status_t SerialModbusClient::process( void )
         /* Get the current state and select the associated action. */
         switch( xState )
         {
-            case CLIENT_IDLE: /*----------------------------------------------*/
+            /*----------------------------------------------------------------*/
+
+            case CLIENT_IDLE:
             {
                 vClearReplyFrame();
 
@@ -401,8 +416,9 @@ MB_Status_t SerialModbusClient::process( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 
-            case WAITING_TURNAROUND_DELAY: /*---------------------------------*/
+            case WAITING_TURNAROUND_DELAY:
             {
                 /* Check if the Turnaround Delay has elapsed. */
                 if( bTimeoutTurnaroundDelay() == true )
@@ -414,8 +430,9 @@ MB_Status_t SerialModbusClient::process( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 
-            case WAITING_FOR_REPLY: /*----------------------------------------*/
+            case WAITING_FOR_REPLY:
             {
                 if( xReplyLength < configMB_FRAME_LEN_MAX )
                 {
@@ -513,11 +530,14 @@ MB_Status_t SerialModbusClient::process( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 
-            case PROCESSING_REPLY: /*-----------------------------------------*/
+            case PROCESSING_REPLY:
             {
                 switch( ucREPLY_FUNCTION_CODE )
                 {
+                    /*--------------------------------------------------------*/
+
 #if( ( configMB_FC03 == 1 ) || ( configMB_FC04 == 1 ) )
                     case FC_READ_HOLDING_REGISTERS:
                     case FC_READ_INPUT_REGISTERS:
@@ -525,6 +545,7 @@ MB_Status_t SerialModbusClient::process( void )
                         vHandlerFC03_04();
                         break;
                     }
+                    /*--------------------------------------------------------*/
 #endif
 #if( configMB_FC05 == 1 )
                     case FC_WRITE_SINGLE_COIL:
@@ -532,6 +553,7 @@ MB_Status_t SerialModbusClient::process( void )
                         vHandlerFC05();
                         break;
                     }
+                    /*--------------------------------------------------------*/
 #endif
 #if( configMB_FC06 == 1 )
                     case FC_WRITE_SINGLE_REGISTER:
@@ -539,6 +561,7 @@ MB_Status_t SerialModbusClient::process( void )
                         vHandlerFC06();
                         break;
                     }
+                    /*--------------------------------------------------------*/
 #endif
 #if( configMB_FC07 == 1 )
                     case FC_READ_EXCEPTION_STATUS:
@@ -546,6 +569,7 @@ MB_Status_t SerialModbusClient::process( void )
                         vHandlerFC07();
                         break;
                     }
+                    /*--------------------------------------------------------*/
 #endif
 #if( configMB_FC08 == 1 )
                     case FC_DIAGNOSTIC:
@@ -553,6 +577,7 @@ MB_Status_t SerialModbusClient::process( void )
                         vHandlerFC08();
                         break;
                     }
+                    /*--------------------------------------------------------*/
 #endif
 #if( configMB_FC16 == 1 )
                     case FC_WRITE_MULTIPLE_REGISTERS:
@@ -560,6 +585,7 @@ MB_Status_t SerialModbusClient::process( void )
                         vHandlerFC16();
                         break;
                     }
+                    /*--------------------------------------------------------*/
 #endif
                     default:
                     {
@@ -585,8 +611,9 @@ MB_Status_t SerialModbusClient::process( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 
-            case PROCESSING_ERROR: /*-----------------------------------------*/
+            case PROCESSING_ERROR:
             {
                 vClearRequestFrame();
                 vClearReplyFrame();
@@ -595,8 +622,9 @@ MB_Status_t SerialModbusClient::process( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 
-            default: /*-------------------------------------------------------*/
+            default:
             {
                 xSetException( MB_ILLEGAL_STATE );
                 vSetState( CLIENT_IDLE );
@@ -721,6 +749,8 @@ void SerialModbusClient::vHandlerFC08( void )
     {
         switch( usREPLY_SUB_FUNCTION_CODE )
         {
+            /*----------------------------------------------------------------*/
+
 #if( configMB_SFC00 == 1 )
             case SFC_RETURN_QUERY_DATA:
             {
@@ -745,6 +775,7 @@ void SerialModbusClient::vHandlerFC08( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 #endif
 #if( configMB_SFC03 == 1 )
             case SFC_CHANGE_ASCII_INPUT_DELIMITER:
@@ -762,6 +793,7 @@ void SerialModbusClient::vHandlerFC08( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 #endif
 #if( configMB_SFC01 == 1 )
             case SFC_RESTART_COMMUNICATIONS_OPTION:
@@ -787,6 +819,7 @@ void SerialModbusClient::vHandlerFC08( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 #endif
 #if( configMB_SFC02 == 1 )
             case SFC_RETURN_DIAGNOSTIC_REGISTER:
@@ -826,6 +859,7 @@ void SerialModbusClient::vHandlerFC08( void )
 
                 break;
             }
+            /*----------------------------------------------------------------*/
 #endif
             default:
             {
