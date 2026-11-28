@@ -320,7 +320,7 @@ bool SerialModbusServer::bCheckId( uint8_t ucId )
 
 MB_Status_t SerialModbusServer::process( void )
 {
-    ( void ) xSetException( MB_OK );
+    xSetException( MB_OK );
 
     do
     {
@@ -335,11 +335,11 @@ MB_Status_t SerialModbusServer::process( void )
                     {
                         /* We are in ASCII mode, so we convert the frame to the
                          * ASCII format (this also updates the pdu length). */
-                        ( void ) xRtuToAscii( pucReplyFrame, &xReplyLength );
+                        xRtuToAscii( pucReplyFrame, &xReplyLength );
                     }
                     #endif
 
-                    ( void ) xSendData( pucReplyFrame, xReplyLength );
+                    xSendData( pucReplyFrame, xReplyLength );
 
                     vClearReplyFrame();
                 }
@@ -373,7 +373,7 @@ MB_Status_t SerialModbusServer::process( void )
                         /* Receive buffer overflow -> Increment the bus
                          * charakter overrun counter. */
                         vIncCPT8();
-                        ( void ) xSetException( MB_CHARACTER_OVERRUN );
+                        xSetException( MB_CHARACTER_OVERRUN );
 
                         /* We go directly back to the idle state and don't send
                          * any reply because it would cause bus collisions if
@@ -436,7 +436,7 @@ MB_Status_t SerialModbusServer::process( void )
                             {
                                 /* Convert the request frame from ASCII to RTU
                                  * format and update the request length. */
-                                ( void ) xAsciiToRtu( pucRequestFrame, &xRequestLength );
+                                xAsciiToRtu( pucRequestFrame, &xRequestLength );
 
                                 if( xCheckChecksum( pucRequestFrame, xRequestLength ) == MB_OK )
                                 {
@@ -556,11 +556,11 @@ MB_Status_t SerialModbusServer::process( void )
                         {
                             #if( configMB_EXT_EXCEPTION_CODES == 1 )
                             {
-                                ( void ) xSetException( MB_SERVER_ILLEGAL_FUNCTION );
+                                xSetException( MB_SERVER_ILLEGAL_FUNCTION );
                             }
                             #else
                             {
-                                ( void ) xSetException( MB_ILLEGAL_FUNCTION );
+                                xSetException( MB_ILLEGAL_FUNCTION );
                             }
                             #endif
                         }
@@ -598,7 +598,7 @@ MB_Status_t SerialModbusServer::process( void )
             case FORMATTING_NORMAL_REPLY: /*----------------------------------*/
             {
                 ucREPLY_ID = ucServerId;
-                ( void ) xSetChecksum( pucReplyFrame, &xReplyLength );
+                xSetChecksum( pucReplyFrame, &xReplyLength );
 
                 vClearRequestFrame();
                 vSetState( SERVER_IDLE );
@@ -616,7 +616,7 @@ MB_Status_t SerialModbusServer::process( void )
 
                 xReplyLength = 3;
 
-                ( void ) xSetChecksum( pucReplyFrame, &xReplyLength );
+                xSetChecksum( pucReplyFrame, &xReplyLength );
 
                 vClearRequestFrame();
                 vSetState( SERVER_IDLE );
@@ -628,11 +628,11 @@ MB_Status_t SerialModbusServer::process( void )
             {
                 #if( configMB_EXT_EXCEPTION_CODES == 1 )
                 {
-                    ( void ) xSetException( MB_SERVER_ILLEGAL_STATE );
+                    xSetException( MB_SERVER_ILLEGAL_STATE );
                 }
                 #else
                 {
-                    ( void ) xSetException( MB_SERVER_DEVICE_FAILURE );
+                    xSetException( MB_SERVER_DEVICE_FAILURE );
                 }
                 #endif
 
@@ -763,18 +763,18 @@ void SerialModbusServer::vHandlerFC03_04( void )
             return;
         }
 
-        ( void ) xSetException( MB_ILLEGAL_DATA_ADDRESS );
+        xSetException( MB_ILLEGAL_DATA_ADDRESS );
 
         return;
     }
 
     #if( configMB_EXT_EXCEPTION_CODES == 1 )
     {
-        ( void ) xSetException( MB_SERVER_ILLEGAL_QUANTITY );
+        xSetException( MB_SERVER_ILLEGAL_QUANTITY );
     }
     #else
     {
-        ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+        xSetException( MB_ILLEGAL_DATA_VALUE );
     }
     #endif
 }
@@ -817,11 +817,11 @@ void SerialModbusServer::vHandlerFC05( void )
 
     #if( configMB_EXT_EXCEPTION_CODES == 1 )
     {
-        ( void ) xSetException( MB_SERVER_ILLEGAL_COIL_VALUE );
+        xSetException( MB_SERVER_ILLEGAL_COIL_VALUE );
     }
     #else
     {
-        ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+        xSetException( MB_ILLEGAL_DATA_VALUE );
     }
     #endif
 }
@@ -973,7 +973,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -989,7 +989,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1010,11 +1010,11 @@ void SerialModbusServer::vHandlerFC08( void )
             {
                 #if( configMB_EXT_EXCEPTION_CODES == 1 )
                 {
-                    ( void ) xSetException( MB_SERVER_ILLEGAL_INPUT_DELIMITER );
+                    xSetException( MB_SERVER_ILLEGAL_INPUT_DELIMITER );
                 }
                 #else
                 {
-                    ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
                 }
                 #endif
 
@@ -1033,7 +1033,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1051,7 +1051,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1067,7 +1067,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1083,7 +1083,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1099,7 +1099,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1115,7 +1115,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1131,7 +1131,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1147,7 +1147,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1163,7 +1163,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1179,7 +1179,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1197,7 +1197,7 @@ void SerialModbusServer::vHandlerFC08( void )
             }
             else
             {
-                ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+                xSetException( MB_ILLEGAL_DATA_VALUE );
             }
 
             break;
@@ -1207,11 +1207,11 @@ void SerialModbusServer::vHandlerFC08( void )
         {
             #if( configMB_EXT_EXCEPTION_CODES == 1 )
             {
-                ( void ) xSetException( MB_SERVER_ILLEGAL_SUB_FUNCTION );
+                xSetException( MB_SERVER_ILLEGAL_SUB_FUNCTION );
             }
             #else
             {
-                ( void ) xSetException( MB_ILLEGAL_FUNCTION );
+                xSetException( MB_ILLEGAL_FUNCTION );
             }
             #endif
         }
@@ -1323,7 +1323,7 @@ void SerialModbusServer::vHandlerFC16( void )
                 return;
             }
 
-            ( void ) xSetException( MB_ILLEGAL_DATA_ADDRESS );
+            xSetException( MB_ILLEGAL_DATA_ADDRESS );
 
             return;
         }
@@ -1331,11 +1331,11 @@ void SerialModbusServer::vHandlerFC16( void )
 
     #if( configMB_EXT_EXCEPTION_CODES == 1 )
     {
-        ( void ) xSetException( MB_SERVER_ILLEGAL_QUANTITY );
+        xSetException( MB_SERVER_ILLEGAL_QUANTITY );
     }
     #else
     {
-        ( void ) xSetException( MB_ILLEGAL_DATA_VALUE );
+        xSetException( MB_ILLEGAL_DATA_VALUE );
     }
     #endif
 }
@@ -1360,7 +1360,7 @@ bool SerialModbusServer::bCreateAddress( uint8_t ucId, MB_AddressType_t xAddress
         pxAddressMapTmp = ( MB_Address_t * ) malloc( sizeof( MB_Address_t ) * 2 );
         if( pxAddressMapTmp != NULL )
         {
-            ( void ) bClearAddressMapEntry( &pxAddressMapTmp[ 0 ] );
+            bClearAddressMapEntry( &pxAddressMapTmp[ 0 ] );
             xAddressMapSize = 1;
         }
     }
@@ -1390,7 +1390,7 @@ bool SerialModbusServer::bCreateAddress( uint8_t ucId, MB_AddressType_t xAddress
             pxAddressMapTmp[ xAddressMapSize - 1 ].quantity = xQuantity;
             pxAddressMapTmp[ xAddressMapSize - 1 ].callback = fCallback;
 
-            ( void ) bClearAddressMapEntry( &pxAddressMapTmp[ xAddressMapSize ] );
+            bClearAddressMapEntry( &pxAddressMapTmp[ xAddressMapSize ] );
             pxAddressMap = pxAddressMapTmp;
             bAddressMapLock_sAPI = true;
             xAddressMapSize += 1;

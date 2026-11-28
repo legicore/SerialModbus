@@ -113,7 +113,7 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
         return xSetException( MB_ILLEGAL_REQUEST );
     }
 
-    ( void ) xSetException( MB_OK );
+    xSetException( MB_OK );
 
     if( ( request->id > configMB_ID_SERVER_MAX ) ||
         ( request->functionCode == 0x00 ) ||
@@ -350,7 +350,7 @@ MB_Status_t SerialModbusClient::process( void )
 {
     if( ( pxRequest == NULL ) && ( xStatus == MB_OK ) )
     {
-        ( void ) xSetException( MB_NO_REQUEST );
+        xSetException( MB_NO_REQUEST );
     }
 
     if( xStatus != MB_OK )
@@ -372,11 +372,11 @@ MB_Status_t SerialModbusClient::process( void )
                 {
                     /* We are in ASCII mode, so we convert the frame to the
                      * ASCII format (this also updates the pdu length). */
-                    ( void ) xRtuToAscii( pucRequestFrame, &xRequestLength );
+                    xRtuToAscii( pucRequestFrame, &xRequestLength );
                 }
                 #endif
 
-                ( void ) xSendData( pucRequestFrame, xRequestLength );
+                xSendData( pucRequestFrame, xRequestLength );
 
                 /* Check if we have a broadcast or a normal reqest. */
 #if( configMB_MODE == MB_MODE_RTU )
@@ -442,14 +442,14 @@ MB_Status_t SerialModbusClient::process( void )
                 }
                 else
                 {
-                    ( void ) xSetException( MB_CHARACTER_OVERRUN );
+                    xSetException( MB_CHARACTER_OVERRUN );
                     vSetState( PROCESSING_ERROR );
                     break;
                 }
 
                 if( bTimeoutResponseTimeout() == true )
                 {
-                    ( void ) xSetException( MB_NO_REPLY );
+                    xSetException( MB_NO_REPLY );
                     vSetState( PROCESSING_ERROR );
                     break;
                 }
@@ -471,7 +471,7 @@ MB_Status_t SerialModbusClient::process( void )
                             }
                             else
                             {
-                                ( void ) xSetException( MB_ILLEGAL_CHECKSUM );
+                                xSetException( MB_ILLEGAL_CHECKSUM );
                                 vSetState( PROCESSING_ERROR );
                             }
                         }
@@ -489,8 +489,8 @@ MB_Status_t SerialModbusClient::process( void )
                             {
                                 /* From this point we handle the request and
                                  * reply frames in the rtu format. */
-                                ( void ) xAsciiToRtu( pucReplyFrame, &xReplyLength );
-                                ( void ) xAsciiToRtu( pucRequestFrame, &xRequestLength );
+                                xAsciiToRtu( pucReplyFrame, &xReplyLength );
+                                xAsciiToRtu( pucRequestFrame, &xRequestLength );
 
                                 if( xCheckChecksum( pucReplyFrame, xReplyLength ) == MB_OK )
                                 {
@@ -502,7 +502,7 @@ MB_Status_t SerialModbusClient::process( void )
                                 }
                                 else
                                 {
-                                    ( void ) xSetException( MB_ILLEGAL_CHECKSUM );
+                                    xSetException( MB_ILLEGAL_CHECKSUM );
                                     vSetState( PROCESSING_ERROR );
                                 }
                             }
@@ -567,11 +567,11 @@ MB_Status_t SerialModbusClient::process( void )
                          * check if it was illegal or an error reply. */
                         if( ucREPLY_FUNCTION_CODE == ( ucREQUEST_FUNCTION_CODE | 0x80 ) )
                         {
-                            ( void ) xSetException( ( MB_Exception_t ) ucREPLY_ERROR_CODE );
+                            xSetException( ( MB_Exception_t ) ucREPLY_ERROR_CODE );
                         }
                         else
                         {
-                            ( void ) xSetException( MB_ILLEGAL_FUNCTION );
+                            xSetException( MB_ILLEGAL_FUNCTION );
                         }
 
                         vSetState( PROCESSING_ERROR );
@@ -598,7 +598,7 @@ MB_Status_t SerialModbusClient::process( void )
 
             default: /*-------------------------------------------------------*/
             {
-                ( void ) xSetException( MB_ILLEGAL_STATE );
+                xSetException( MB_ILLEGAL_STATE );
                 vSetState( CLIENT_IDLE );
             }
         }
@@ -644,7 +644,7 @@ void SerialModbusClient::vHandlerFC03_04( void )
     }
     else
     {
-        ( void ) xSetException( MB_ILLEGAL_BYTE_COUNT );
+        xSetException( MB_ILLEGAL_BYTE_COUNT );
         vSetState( PROCESSING_ERROR );
     }
 }
@@ -665,13 +665,13 @@ void SerialModbusClient::vHandlerFC05( void )
         }
         else
         {
-            ( void ) xSetException( MB_ILLEGAL_COIL_VALUE );
+            xSetException( MB_ILLEGAL_COIL_VALUE );
             vSetState( PROCESSING_ERROR );
         }
     }
     else
     {
-        ( void ) xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
+        xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
         vSetState( PROCESSING_ERROR );
     }
 }
@@ -692,13 +692,13 @@ void SerialModbusClient::vHandlerFC06( void )
         }
         else
         {
-            ( void ) xSetException( MB_ILLEGAL_OUTPUT_VALUE );
+            xSetException( MB_ILLEGAL_OUTPUT_VALUE );
             vSetState( PROCESSING_ERROR );
         }
     }
     else
     {
-        ( void ) xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
+        xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
         vSetState( PROCESSING_ERROR );
     }
 }
@@ -730,7 +730,7 @@ void SerialModbusClient::vHandlerFC08( void )
                     {
                         if( pucReplyFrame[ i ] != pucRequestFrame[ i ] )
                         {
-                            ( void ) xSetException( MB_ILLEGAL_QUERY_DATA );
+                            xSetException( MB_ILLEGAL_QUERY_DATA );
                             vSetState( PROCESSING_ERROR );
                             return;
                         }
@@ -738,7 +738,7 @@ void SerialModbusClient::vHandlerFC08( void )
                 }
                 else
                 {
-                    ( void ) xSetException( MB_ILLEGAL_QUERY_DATA );
+                    xSetException( MB_ILLEGAL_QUERY_DATA );
                     vSetState( PROCESSING_ERROR );
                     return;
                 }
@@ -755,7 +755,7 @@ void SerialModbusClient::vHandlerFC08( void )
                 }
                 else
                 {
-                    ( void ) xSetException( MB_ILLEGAL_OUTPUT_VALUE );
+                    xSetException( MB_ILLEGAL_OUTPUT_VALUE );
                     vSetState( PROCESSING_ERROR );
                     return;
                 }
@@ -780,7 +780,7 @@ void SerialModbusClient::vHandlerFC08( void )
             {
                 if( usREPLY_DATA != usREQUEST_DATA )
                 {
-                    ( void ) xSetException( MB_ILLEGAL_OUTPUT_VALUE );
+                    xSetException( MB_ILLEGAL_OUTPUT_VALUE );
                     vSetState( PROCESSING_ERROR );
                     return;
                 }
@@ -829,7 +829,7 @@ void SerialModbusClient::vHandlerFC08( void )
 #endif
             default:
             {
-                ( void ) xSetException( MB_ILLEGAL_SUB_FUNCTION );
+                xSetException( MB_ILLEGAL_SUB_FUNCTION );
                 vSetState( PROCESSING_ERROR );
                 return;
             }
@@ -842,7 +842,7 @@ void SerialModbusClient::vHandlerFC08( void )
     }
     else
     {
-        ( void ) xSetException( MB_ILLEGAL_REPLY_SUB_FUNCTION );
+        xSetException( MB_ILLEGAL_REPLY_SUB_FUNCTION );
         vSetState( PROCESSING_ERROR );
     }
 }
@@ -863,13 +863,13 @@ void SerialModbusClient::vHandlerFC16( void )
         }
         else
         {
-            ( void ) xSetException( MB_ILLEGAL_QUANTITY );
+            xSetException( MB_ILLEGAL_QUANTITY );
             vSetState( PROCESSING_ERROR );
         }
     }
     else
     {
-        ( void ) xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
+        xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
         vSetState( PROCESSING_ERROR );
     }
 }
@@ -879,8 +879,8 @@ MB_Status_t SerialModbusClient::sendRequest( uint8_t id, MB_FunctionCode_t funct
 {
     MB_Request_t xRequest = { id, functionCode, address, data, size, callback };
 
-    ( void ) setRequest( &xRequest );
-    ( void ) process();
+    setRequest( &xRequest );
+    process();
 
     return xStatus;
 }

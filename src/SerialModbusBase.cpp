@@ -354,14 +354,14 @@ MB_Status_t SerialModbusBase::xAsciiToRtu( uint8_t * pucFrame, size_t * pxFrameL
 
 void SerialModbusBase::vClearReplyFrame( void )
 {
-    // ( void ) memset( pucReplyFrame, 0x00, xReplyLength );
+    // memset( pucReplyFrame, 0x00, xReplyLength );
     xReplyLength = 0;
 }
 /*----------------------------------------------------------------------------*/
 
 void SerialModbusBase::vClearRequestFrame( void )
 {
-    // ( void ) memset( pucRequestFrame, 0x00, xRequestLength );
+    // memset( pucRequestFrame, 0x00, xRequestLength );
     xRequestLength = 0;
 }
 /*----------------------------------------------------------------------------*/
