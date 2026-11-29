@@ -341,7 +341,10 @@ MB_Status_t SerialModbusServer::process( void )
                     }
                     #endif
 
-                    xSendData( pucReplyFrame, xReplyLength );
+                    if( bListenOnlyMode == false )
+                    {
+                        xSendData( pucReplyFrame, xReplyLength );
+                    }
 
                     vClearReplyFrame();
                 }

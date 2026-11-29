@@ -388,13 +388,21 @@ MB_Status_t SerialModbusClient::process( void )
 
                 #if( configMB_MODE == MB_MODE_ASCII )
                 {
-                    /* We are in ASCII mode, so we convert the frame to the
-                     * ASCII format (this also updates the pdu length). */
+                    /* We are in ASCII mode, so we convert the request frame to
+                     * the ASCII format before sending it. */
                     xRtuToAscii( pucRequestFrame, &xRequestLength );
                 }
                 #endif
 
                 xSendData( pucRequestFrame, xRequestLength );
+
+                #if( configMB_MODE == MB_MODE_ASCII )
+                {
+                    /* We are in ASCII mode, so we convert the request frame
+                     * back to the RTU format for further handling. */
+                    xAsciiToRtu( pucRequestFrame, &xRequestLength );
+                }
+                #endif
 
                 #if( ( configMB_FC08 == 1 ) && ( configMB_SFC03 == 1 ) )
                 {
@@ -410,15 +418,12 @@ MB_Status_t SerialModbusClient::process( void )
                 }
                 #endif
 
-                /* Check if we have a broadcast or a normal reqest. */
-#if( configMB_MODE == MB_MODE_RTU )
-                if( ucREQUEST_ID == configMB_ID_BROADCAST )
-#endif
-#if( configMB_MODE == MB_MODE_ASCII )
-                if( ucAsciiToByte( pucRequestFrame[ 1 ], pucRequestFrame[ 2 ] ) == configMB_ID_BROADCAST )
-#endif
+                /* Check if we have a normal request or another special case. */
+                if( ( ucREQUEST_ID == configMB_ID_BROADCAST ) ||
+                    ( ( ucREQUEST_FUNCTION_CODE == FC_DIAGNOSTIC ) &&
+                      ( usREQUEST_SUB_FUNCTION_CODE == SFC_FORCE_LISTEN_ONLY_MODE ) ) )
                 {
-                    /* Broadcast */
+                    /* Broadcast or diagnostic sub-function code 4. */
 
                     vSetState( WAITING_TURNAROUND_DELAY );
                     vStartTurnaroundDelay();
@@ -521,10 +526,10 @@ MB_Status_t SerialModbusClient::process( void )
                         {
                             if( pucReplyFrame[ xReplyLength - 2 ] == ( uint8_t ) '\r' )
                             {
-                                /* From this point we handle the request and
-                                 * reply frames in the rtu format. */
+                                /* At this point, we assume that a valid ASCII
+                                 * reply has been received. So we covert it back
+                                 * to the RTU format for further handling. */
                                 xAsciiToRtu( pucReplyFrame, &xReplyLength );
-                                xAsciiToRtu( pucRequestFrame, &xRequestLength );
 
                                 if( xCheckChecksum( pucReplyFrame, xReplyLength ) == MB_OK )
                                 {
