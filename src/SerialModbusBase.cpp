@@ -764,3 +764,9 @@ bool SerialModbusBase::setAsciiInputDelimiter( char delimiter )
 
     return false;
 }
+/*----------------------------------------------------------------------------*/
+
+char SerialModbusBase::getAsciiInputDelimiter( void )
+{
+    return cAsciiInputDelimiter;
+}

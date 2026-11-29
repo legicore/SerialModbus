@@ -37,6 +37,8 @@ SerialModbusClient::SerialModbusClient()
 
     ulTimerResponseTimeoutMs = 0;
     ulTimerTurnaroundDelayMs = 0;
+
+    cAsciiInputDelimiter_tmp = configMB_ASCII_INPUT_DELIMITER;
 }
 /*----------------------------------------------------------------------------*/
 
@@ -242,8 +244,9 @@ MB_Status_t SerialModbusClient::setRequest( const MB_Request_t * request )
                 {
                     if( bCheckAsciiInputDelimiter( *( ( char * ) request->data ) ) == true )
                     {
-                        pucRequestFrame[ 4 ] = ( uint8_t ) *( ( char * ) request->data );
-                        pucRequestFrame[ 5 ] = 0x00;
+                        cAsciiInputDelimiter_tmp = *( ( char * ) request->data );
+                        ucREQUEST_INPUT_DELIMITER_HI = ( uint8_t ) cAsciiInputDelimiter_tmp;
+                        ucREQUEST_INPUT_DELIMITER_LO = 0x00;
                     }
                     else
                     {
@@ -392,6 +395,20 @@ MB_Status_t SerialModbusClient::process( void )
                 #endif
 
                 xSendData( pucRequestFrame, xRequestLength );
+
+                #if( ( configMB_FC08 == 1 ) && ( configMB_SFC03 == 1 ) )
+                {
+                    /* If the ASCII imput delimiter should be changed, we have
+                     * to send the request for that with the old one first.
+                     * After sending the request, we have to update the ASCII
+                     * input delimiter, because the reply will be sent with the
+                     * new one, which we saved in cAsciiInputDelimiter_tmp. */
+                    if( cAsciiInputDelimiter_tmp != cAsciiInputDelimiter )
+                    {
+                        cAsciiInputDelimiter = cAsciiInputDelimiter_tmp;
+                    }
+                }
+                #endif
 
                 /* Check if we have a broadcast or a normal reqest. */
 #if( configMB_MODE == MB_MODE_RTU )
@@ -777,26 +794,11 @@ void SerialModbusClient::vHandlerFC08( void )
             }
             /*----------------------------------------------------------------*/
 #endif
-#if( configMB_SFC03 == 1 )
-            case SFC_CHANGE_ASCII_INPUT_DELIMITER:
-            {
-                if( usREPLY_INPUT_DELIMITER == usREQUEST_INPUT_DELIMITER )
-                {
-                    cAsciiInputDelimiter = ( char ) ucREPLY_INPUT_DELIMITER_HI;
-                }
-                else
-                {
-                    xSetException( MB_ILLEGAL_OUTPUT_VALUE );
-                    vSetState( PROCESSING_ERROR );
-                    return;
-                }
-
-                break;
-            }
-            /*----------------------------------------------------------------*/
-#endif
 #if( configMB_SFC01 == 1 )
             case SFC_RESTART_COMMUNICATIONS_OPTION:
+#endif
+#if( configMB_SFC03 == 1 )
+            case SFC_CHANGE_ASCII_INPUT_DELIMITER:
 #endif
 #if( configMB_SFC04 == 1 )
             case SFC_FORCE_LISTEN_ONLY_MODE:

@@ -183,6 +183,7 @@ public:
     bool setInterCharacterTimeout( uint32_t microseconds );
     bool setInterFrameDelay( uint32_t microseconds );
     bool setAsciiInputDelimiter( char delimiter );
+    char getAsciiInputDelimiter( void );
 
 protected:
 

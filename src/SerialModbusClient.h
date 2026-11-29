@@ -108,6 +108,7 @@ private:
     uint32_t ulTimerResponseTimeoutMs;
     uint32_t ulTurnaroundDelayMs;
     uint32_t ulResponseTimeoutMs;
+    char cAsciiInputDelimiter_tmp;
     bool bTimeoutTurnaroundDelay( void );
     bool bTimeoutResponseTimeout( void );
     void vStartTurnaroundDelay( void );
