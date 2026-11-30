@@ -333,16 +333,16 @@ MB_Status_t SerialModbusServer::process( void )
             {
                 if( xReplyLength >= configMB_FRAME_LEN_MIN )
                 {
-                    #if( configMB_MODE == MB_MODE_ASCII )
-                    {
-                        /* We are in ASCII mode, so we convert the frame to the
-                         * ASCII format (this also updates the pdu length). */
-                        xRtuToAscii( pucReplyFrame, &xReplyLength );
-                    }
-                    #endif
-
                     if( bListenOnlyMode == false )
                     {
+                        #if( configMB_MODE == MB_MODE_ASCII )
+                        {
+                            /* We are in ASCII mode, so we convert the frame to
+                             * the ASCII format. */
+                            xRtuToAscii( pucReplyFrame, &xReplyLength );
+                        }
+                        #endif
+
                         xSendData( pucReplyFrame, xReplyLength );
                     }
 
@@ -752,603 +752,28 @@ MB_Status_t SerialModbusServer::xCheckRequest( uint16_t usReqAddress, MB_Functio
 }
 /*----------------------------------------------------------------------------*/
 
-void SerialModbusServer::vHandlerFC03_04( void )
-{
-    size_t xOffset = 0;
+#if( ( configMB_FC03 == 1 ) || ( configMB_FC04 == 1 ) )
 
-    if( ( usREQUEST_QUANTITY >= 0x0001 ) && ( usREQUEST_QUANTITY <= 0x007D ) )
+    void SerialModbusServer::vHandlerFC03_04( void )
     {
-        xOffset = ( size_t ) usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address;
+        size_t xOffset = 0;
 
-        if( ( ( size_t ) usREQUEST_QUANTITY + xOffset ) <= pxAddressMap[ xAddressMapIndex ].quantity )
+        if( ( usREQUEST_QUANTITY >= 0x0001 ) && ( usREQUEST_QUANTITY <= 0x007D ) )
         {
-            for( size_t i = 0; i < ( size_t ) usREQUEST_QUANTITY; i++ )
-            {
-                pucReplyFrame[ ( i * 2 ) + 3 ] = highByte( ( ( uint16_t * ) pxAddressMap[ xAddressMapIndex ].data )[ i + xOffset ] );
-                pucReplyFrame[ ( i * 2 ) + 4 ] =  lowByte( ( ( uint16_t * ) pxAddressMap[ xAddressMapIndex ].data )[ i + xOffset ] );
-            }
-
-            ucREPLY_FUNCTION_CODE = ucREQUEST_FUNCTION_CODE;
-            ucREPLY_BYTE_COUNT    = ( uint8_t ) usREQUEST_QUANTITY * 2;
-
-            xReplyLength = ( size_t ) ucREPLY_BYTE_COUNT + 3;
-
-            if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
-            {
-                ( pxAddressMap[ xAddressMapIndex ].callback )();
-            }
-
-            return;
-        }
-
-        xSetException( MB_ILLEGAL_DATA_ADDRESS );
-
-        return;
-    }
-
-    #if( configMB_EXT_EXCEPTION_CODES == 1 )
-    {
-        xSetException( MB_SERVER_ILLEGAL_QUANTITY );
-    }
-    #else
-    {
-        xSetException( MB_ILLEGAL_DATA_VALUE );
-    }
-    #endif
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusServer::vHandlerFC05( void )
-{
-    size_t xOffset = 0;
-    size_t xBit = 0;
-
-    if( ( usREQUEST_COIL_VALUE == MB_COIL_ON ) || ( usREQUEST_COIL_VALUE == MB_COIL_OFF ) )
-    {
-        xOffset = ( size_t ) ( usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address ) / 8;
-        xBit    = ( size_t ) ( usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address ) % 8;
-
-        if( usREQUEST_COIL_VALUE == MB_COIL_ON )
-        {
-            bitSet( ( ( uint8_t * ) pxAddressMap[ xAddressMapIndex ].data )[ xOffset ], xBit );
-        }
-        else
-        {
-            bitClear( ( ( uint8_t * ) pxAddressMap[ xAddressMapIndex ].data )[ xOffset ], xBit );
-        }
-
-        ucREPLY_FUNCTION_CODE   = ucREQUEST_FUNCTION_CODE;
-        ucREPLY_ADDRESS_HI      = ucREQUEST_ADDRESS_HI;
-        ucREPLY_ADDRESS_LO      = ucREQUEST_ADDRESS_LO;
-        ucREPLY_OUTPUT_VALUE_HI = ucREQUEST_OUTPUT_VALUE_HI;
-        ucREPLY_OUTPUT_VALUE_LO = ucREQUEST_OUTPUT_VALUE_LO;
-
-        xReplyLength = 6;
-
-        if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
-        {
-            ( pxAddressMap[ xAddressMapIndex ].callback )();
-        }
-
-        return;
-    }
-
-    #if( configMB_EXT_EXCEPTION_CODES == 1 )
-    {
-        xSetException( MB_SERVER_ILLEGAL_COIL_VALUE );
-    }
-    #else
-    {
-        xSetException( MB_ILLEGAL_DATA_VALUE );
-    }
-    #endif
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusServer::vHandlerFC06( void )
-{
-    size_t xOffset = ( size_t ) usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address;
-
-    ( ( uint16_t * ) pxAddressMap[ xAddressMapIndex ].data )[ xOffset ] = usREQUEST_REGISTER_VALUE;
-
-    ucREPLY_FUNCTION_CODE     = ucREQUEST_FUNCTION_CODE;
-    ucREPLY_ADDRESS_HI        = ucREQUEST_ADDRESS_HI;
-    ucREPLY_ADDRESS_LO        = ucREQUEST_ADDRESS_LO;
-    ucREPLY_REGISTER_VALUE_HI = ucREQUEST_REGISTER_VALUE_HI;
-    ucREPLY_REGISTER_VALUE_LO = ucREQUEST_REGISTER_VALUE_LO;
-
-    xReplyLength = 6;
-
-    if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
-    {
-        ( pxAddressMap[ xAddressMapIndex ].callback )();
-    }
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusServer::vHandlerFC07( void )
-{
-    ucREPLY_FUNCTION_CODE    = ucREQUEST_FUNCTION_CODE;
-    ucREPLY_EXCEPTION_STATUS = ucExceptionStatus;
-
-    xReplyLength = 3;
-
-    if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
-    {
-        ( pxAddressMap[ xAddressMapIndex ].callback )();
-    }
-}
-/*----------------------------------------------------------------------------*/
-
-uint8_t SerialModbusServer::exceptionStatusGet( void )
-{
-    return ucExceptionStatus;
-}
-/*----------------------------------------------------------------------------*/
-
-bool SerialModbusServer::exceptionStatusGet( size_t bit )
-{
-    if( bit <= 7 )
-    {
-        if( bitRead( ucExceptionStatus, bit ) == 1 )
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusServer::exceptionStatusSet( uint8_t byte )
-{
-    ucExceptionStatus = byte;
-}
-/*----------------------------------------------------------------------------*/
-
-bool SerialModbusServer::exceptionStatusSet( size_t bit )
-{
-    if( bit <= 7 )
-    {
-        bitSet( ucExceptionStatus, bit );
-        return true;
-    }
-
-    return false;
-}
-/*----------------------------------------------------------------------------*/
-
-bool SerialModbusServer::exceptionStatusClear( size_t bit )
-{
-    if( bit <= 7 )
-    {
-        bitClear( ucExceptionStatus, bit );
-        return true;
-    }
-
-    return false;
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusServer::exceptionStatusClear( void )
-{
-    ucExceptionStatus = 0x00;
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusServer::vHandlerFC08( void )
-{
-    /* Set the common reply data for all MB_DIAGNOSTIC sub functions. */
-    ucREPLY_FUNCTION_CODE        = ucREQUEST_FUNCTION_CODE;
-    ucREPLY_SUB_FUNCTION_CODE_HI = ucREQUEST_SUB_FUNCTION_CODE_HI;
-    ucREPLY_SUB_FUNCTION_CODE_LO = ucREQUEST_SUB_FUNCTION_CODE_LO;
-
-    /* Some of the diagnoostic sub functions just return the received
-     * request data (which is in most cases 0x0000). So we apply this data
-     * directly at the beginning of the handler and will change it only in the
-     * specific cases - the same goes for the reply length. */
-    ucREPLY_DATA_HI = ucREQUEST_DATA_HI;
-    ucREPLY_DATA_LO = ucREQUEST_DATA_LO;
-
-    xReplyLength = 6;
-
-    switch( usREQUEST_SUB_FUNCTION_CODE )
-    {
-        /*--------------------------------------------------------------------*/
-
-#if( configMB_SFC00 == 1 )
-        case SFC_RETURN_QUERY_DATA:
-        {
-            xReplyLength = 4;
-
-            for( ; xReplyLength < ( xRequestLength - xChecksumLength ); xReplyLength++ )
-            {
-                pucReplyFrame[ xReplyLength ] = pucRequestFrame[ xReplyLength ];
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC01 == 1 )
-        case SFC_RESTART_COMMUNICATIONS_OPTION:
-        {
-            if( ( usREQUEST_DATA == 0x0000 ) || ( usREQUEST_DATA == MB_CLEAR_COM_EVENT_LOG ) )
-            {
-                /* INFO: The Modbus spec prescribes here that the serial port
-                 * must be initialized and restarted, but we don't do that. */
-
-                vClearDiagnosticCounters();
-
-                /* Reset the Only Listen Mode. */
-                bListenOnlyMode = false;
-
-                if( usREQUEST_DATA == MB_CLEAR_COM_EVENT_LOG )
-                {
-                    /* INFO: The Modbus spec prescribes here to clear the
-                     * communication event log, which is not implemented. */
-                }
-
-                /* INFO: The Modbus spec prescribes here to perform a complete
-                 * restart of the device, but we skip that. */
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC02 == 1 )
-        case SFC_RETURN_DIAGNOSTIC_REGISTER:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                ucREPLY_DATA_HI = highByte( usDiagnosticRegister );
-                ucREPLY_DATA_LO =  lowByte( usDiagnosticRegister );
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC03 == 1 )
-        case SFC_CHANGE_ASCII_INPUT_DELIMITER:
-        {
-            if( ( bCheckAsciiInputDelimiter( ( char ) ucREQUEST_INPUT_DELIMITER_HI ) == true ) &&
-                ( ucREQUEST_INPUT_DELIMITER_LO == 0x00 ) )
-            {
-                cAsciiInputDelimiter = ( char ) ucREQUEST_INPUT_DELIMITER_HI;
-
-                ucREPLY_INPUT_DELIMITER_HI = ( uint8_t ) cAsciiInputDelimiter;
-                ucREPLY_INPUT_DELIMITER_LO = 0x00;
-            }
-            else
-            {
-                #if( configMB_EXT_EXCEPTION_CODES == 1 )
-                {
-                    xSetException( MB_SERVER_ILLEGAL_INPUT_DELIMITER );
-                }
-                #else
-                {
-                    xSetException( MB_ILLEGAL_DATA_VALUE );
-                }
-                #endif
-
-                return;
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC04 == 1 )
-        case SFC_FORCE_LISTEN_ONLY_MODE:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                bListenOnlyMode = true;
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC10 == 1 )
-        case SFC_CLEAR_COUNTERS_AND_DIAGNOSTIC_REGISTER:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                vClearDiagnosticCounters();
-                diagRegClear();
-
-                xReplyLength = xRequestLength;
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC11 == 1 )
-        case SFC_RETURN_BUS_MESSAGE_COUNT:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                ucREPLY_DATA_HI = highByte( usBusMessageCount );
-                ucREPLY_DATA_LO =  lowByte( usBusMessageCount );
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC12 == 1 )
-        case SFC_RETURN_BUS_COMMUNICATION_ERROR_COUNT:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                ucREPLY_DATA_HI = highByte( usBusCommunicationErrorCount );
-                ucREPLY_DATA_LO =  lowByte( usBusCommunicationErrorCount );
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC13 == 1 )
-        case SFC_RETURN_BUS_EXCEPTION_ERROR_COUNT:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                ucREPLY_DATA_HI = highByte( usServerExceptionErrorCount );
-                ucREPLY_DATA_LO =  lowByte( usServerExceptionErrorCount );
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC14 == 1 )
-        case SFC_RETURN_SERVER_MESSAGE_COUNT:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                ucREPLY_DATA_HI = highByte( usServerMessageCount );
-                ucREPLY_DATA_LO =  lowByte( usServerMessageCount );
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC15 == 1 )
-        case SFC_RETURN_SERVER_NO_RESPONSE_COUNT:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                ucREPLY_DATA_HI = highByte( usServerNoResponseCount );
-                ucREPLY_DATA_LO =  lowByte( usServerNoResponseCount );
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC16 == 1 )
-        case SFC_RETURN_SERVER_NAK_COUNT:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                ucREPLY_DATA_HI = highByte( usServerNAKCount );
-                ucREPLY_DATA_LO =  lowByte( usServerNAKCount );
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC17 == 1 )
-        case SFC_RETURN_SERVER_BUSY_COUNT:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                ucREPLY_DATA_HI = highByte( usServerBusyCount );
-                ucREPLY_DATA_LO =  lowByte( usServerBusyCount );
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC18 == 1 )
-        case SFC_RETURN_BUS_CHARACTER_OVERRUN_COUNT:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                ucREPLY_DATA_HI = highByte( usBusCharacterOverrunCount );
-                ucREPLY_DATA_LO =  lowByte( usBusCharacterOverrunCount );
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-#if( configMB_SFC20 == 1 )
-        case SFC_CLEAR_OVERRUN_COUNTER_AND_FLAG:
-        {
-            if( usREQUEST_DATA == 0x0000 )
-            {
-                usBusCharacterOverrunCount = 0;
-
-                /* INFO: The Modbus spec prescribes here to also clear an error
-                 * flag, but this flag is nowhere specified. */
-            }
-            else
-            {
-                xSetException( MB_ILLEGAL_DATA_VALUE );
-            }
-
-            break;
-        }
-        /*--------------------------------------------------------------------*/
-#endif
-        default:
-        {
-            #if( configMB_EXT_EXCEPTION_CODES == 1 )
-            {
-                xSetException( MB_SERVER_ILLEGAL_SUB_FUNCTION );
-            }
-            #else
-            {
-                xSetException( MB_ILLEGAL_FUNCTION );
-            }
-            #endif
-        }
-    }
-
-    if( xStatus == MB_OK )
-    {
-        if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
-        {
-            ( pxAddressMap[ xAddressMapIndex ].callback )();
-        }
-    }
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusServer::vClearDiagnosticCounters( void )
-{
-    usBusMessageCount            = 0;
-    usBusCommunicationErrorCount = 0;
-    usServerExceptionErrorCount  = 0;
-    usServerMessageCount         = 0;
-    usServerNoResponseCount      = 0;
-    usServerNAKCount             = 0;
-    usServerBusyCount            = 0;
-    usBusCharacterOverrunCount   = 0;
-}
-/*----------------------------------------------------------------------------*/
-
-uint16_t SerialModbusServer::diagRegGet( void )
-{
-    return usDiagnosticRegister;
-}
-/*----------------------------------------------------------------------------*/
-
-bool SerialModbusServer::diagRegGet( size_t bit )
-{
-    if( bit <= 15 )
-    {
-        if( bitRead( usDiagnosticRegister, bit ) == 1 )
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
-/*----------------------------------------------------------------------------*/
-
-bool SerialModbusServer::diagRegSet( size_t bit )
-{
-    if( bit <= 15 )
-    {
-        bitSet( usDiagnosticRegister, bit );
-        return true;
-    }
-
-    return false;
-}
-/*----------------------------------------------------------------------------*/
-
-bool SerialModbusServer::diagRegClear( size_t bit )
-{
-    if( bit <= 15 )
-    {
-        bitClear( usDiagnosticRegister, bit );
-        return true;
-    }
-
-    return false;
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusServer::diagRegClear( void )
-{
-    usDiagnosticRegister = 0x0000;
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusServer::vHandlerFC16( void )
-{
-    size_t xOffset = 0;
-
-    if( ( usREQUEST_QUANTITY >= 0x0001 ) && ( usREQUEST_QUANTITY <= 0x007B ) )
-    {
-        if( ucREQUEST_BYTE_COUNT_FC16 == ( ( uint8_t ) usREQUEST_QUANTITY * 2 ) )
-        {
-            xOffset = ( size_t ) ( usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address );
+            xOffset = ( size_t ) usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address;
 
             if( ( ( size_t ) usREQUEST_QUANTITY + xOffset ) <= pxAddressMap[ xAddressMapIndex ].quantity )
             {
                 for( size_t i = 0; i < ( size_t ) usREQUEST_QUANTITY; i++ )
                 {
-                    ( ( uint16_t * ) pxAddressMap[ xAddressMapIndex ].data )[ i + xOffset ] = usRequestWord( i, 7 );
+                    pucReplyFrame[ ( i * 2 ) + 3 ] = highByte( ( ( uint16_t * ) pxAddressMap[ xAddressMapIndex ].data )[ i + xOffset ] );
+                    pucReplyFrame[ ( i * 2 ) + 4 ] =  lowByte( ( ( uint16_t * ) pxAddressMap[ xAddressMapIndex ].data )[ i + xOffset ] );
                 }
 
                 ucREPLY_FUNCTION_CODE = ucREQUEST_FUNCTION_CODE;
-                ucREPLY_ADDRESS_HI    = ucREQUEST_ADDRESS_HI;
-                ucREPLY_ADDRESS_LO    = ucREQUEST_ADDRESS_LO;
-                ucREPLY_QUANTITY_HI   = ucREQUEST_QUANTITY_HI;
-                ucREPLY_QUANTITY_LO   = ucREQUEST_QUANTITY_LO;
+                ucREPLY_BYTE_COUNT    = ( uint8_t ) usREQUEST_QUANTITY * 2;
 
-                xReplyLength = 6;
+                xReplyLength = ( size_t ) ucREPLY_BYTE_COUNT + 3;
 
                 if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
                 {
@@ -1362,18 +787,667 @@ void SerialModbusServer::vHandlerFC16( void )
 
             return;
         }
+
+        #if( configMB_EXT_EXCEPTION_CODES == 1 )
+        {
+            xSetException( MB_SERVER_ILLEGAL_QUANTITY );
+        }
+        #else
+        {
+            xSetException( MB_ILLEGAL_DATA_VALUE );
+        }
+        #endif
     }
 
-    #if( configMB_EXT_EXCEPTION_CODES == 1 )
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC05 == 1 )
+
+    void SerialModbusServer::vHandlerFC05( void )
     {
-        xSetException( MB_SERVER_ILLEGAL_QUANTITY );
+        size_t xOffset = 0;
+        size_t xBit = 0;
+
+        if( ( usREQUEST_COIL_VALUE == MB_COIL_ON ) || ( usREQUEST_COIL_VALUE == MB_COIL_OFF ) )
+        {
+            xOffset = ( size_t ) ( usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address ) / 8;
+            xBit    = ( size_t ) ( usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address ) % 8;
+
+            if( usREQUEST_COIL_VALUE == MB_COIL_ON )
+            {
+                bitSet( ( ( uint8_t * ) pxAddressMap[ xAddressMapIndex ].data )[ xOffset ], xBit );
+            }
+            else
+            {
+                bitClear( ( ( uint8_t * ) pxAddressMap[ xAddressMapIndex ].data )[ xOffset ], xBit );
+            }
+
+            ucREPLY_FUNCTION_CODE   = ucREQUEST_FUNCTION_CODE;
+            ucREPLY_ADDRESS_HI      = ucREQUEST_ADDRESS_HI;
+            ucREPLY_ADDRESS_LO      = ucREQUEST_ADDRESS_LO;
+            ucREPLY_OUTPUT_VALUE_HI = ucREQUEST_OUTPUT_VALUE_HI;
+            ucREPLY_OUTPUT_VALUE_LO = ucREQUEST_OUTPUT_VALUE_LO;
+
+            xReplyLength = 6;
+
+            if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
+            {
+                ( pxAddressMap[ xAddressMapIndex ].callback )();
+            }
+
+            return;
+        }
+
+        #if( configMB_EXT_EXCEPTION_CODES == 1 )
+        {
+            xSetException( MB_SERVER_ILLEGAL_COIL_VALUE );
+        }
+        #else
+        {
+            xSetException( MB_ILLEGAL_DATA_VALUE );
+        }
+        #endif
     }
-    #else
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC06 == 1 )
+
+    void SerialModbusServer::vHandlerFC06( void )
     {
-        xSetException( MB_ILLEGAL_DATA_VALUE );
+        size_t xOffset = ( size_t ) usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address;
+
+        ( ( uint16_t * ) pxAddressMap[ xAddressMapIndex ].data )[ xOffset ] = usREQUEST_REGISTER_VALUE;
+
+        ucREPLY_FUNCTION_CODE     = ucREQUEST_FUNCTION_CODE;
+        ucREPLY_ADDRESS_HI        = ucREQUEST_ADDRESS_HI;
+        ucREPLY_ADDRESS_LO        = ucREQUEST_ADDRESS_LO;
+        ucREPLY_REGISTER_VALUE_HI = ucREQUEST_REGISTER_VALUE_HI;
+        ucREPLY_REGISTER_VALUE_LO = ucREQUEST_REGISTER_VALUE_LO;
+
+        xReplyLength = 6;
+
+        if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
+        {
+            ( pxAddressMap[ xAddressMapIndex ].callback )();
+        }
     }
-    #endif
-}
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC07 == 1 )
+
+    void SerialModbusServer::vHandlerFC07( void )
+    {
+        ucREPLY_FUNCTION_CODE    = ucREQUEST_FUNCTION_CODE;
+        ucREPLY_EXCEPTION_STATUS = ucExceptionStatus;
+
+        xReplyLength = 3;
+
+        if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
+        {
+            ( pxAddressMap[ xAddressMapIndex ].callback )();
+        }
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC07 == 1 )
+
+    uint8_t SerialModbusServer::getExceptionStatus( void )
+    {
+        return ucExceptionStatus;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC07 == 1 )
+
+    bool SerialModbusServer::getExceptionStatus( size_t bit )
+    {
+        if( bit <= 7 )
+        {
+            if( bitRead( ucExceptionStatus, bit ) == 1 )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC07 == 1 )
+
+    void SerialModbusServer::setExceptionStatus( uint8_t byte )
+    {
+        ucExceptionStatus = byte;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC07 == 1 )
+
+    bool SerialModbusServer::setExceptionStatus( size_t bit )
+    {
+        if( bit <= 7 )
+        {
+            bitSet( ucExceptionStatus, bit );
+            return true;
+        }
+
+        return false;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC07 == 1 )
+
+    bool SerialModbusServer::clearExceptionStatus( size_t bit )
+    {
+        if( bit <= 7 )
+        {
+            bitClear( ucExceptionStatus, bit );
+            return true;
+        }
+
+        return false;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC07 == 1 )
+
+    void SerialModbusServer::clearExceptionStatus( void )
+    {
+        ucExceptionStatus = 0x00;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC08 == 1 )
+
+    void SerialModbusServer::vHandlerFC08( void )
+    {
+        /* Set the common reply data for all MB_DIAGNOSTIC sub functions. */
+        ucREPLY_FUNCTION_CODE        = ucREQUEST_FUNCTION_CODE;
+        ucREPLY_SUB_FUNCTION_CODE_HI = ucREQUEST_SUB_FUNCTION_CODE_HI;
+        ucREPLY_SUB_FUNCTION_CODE_LO = ucREQUEST_SUB_FUNCTION_CODE_LO;
+
+        /* Some of the diagnoostic sub functions just return the received
+        * request data (which is in most cases 0x0000). So we apply this data
+        * directly at the beginning of the handler and will change it only in
+        * the specific cases - the same goes for the reply length. */
+        ucREPLY_DATA_HI = ucREQUEST_DATA_HI;
+        ucREPLY_DATA_LO = ucREQUEST_DATA_LO;
+
+        xReplyLength = 6;
+
+        switch( usREQUEST_SUB_FUNCTION_CODE )
+        {
+            /*----------------------------------------------------------------*/
+
+#if( configMB_SFC00 == 1 )
+            case SFC_RETURN_QUERY_DATA:
+            {
+                xReplyLength = 4;
+
+                for( ; xReplyLength < ( xRequestLength - xChecksumLength ); xReplyLength++ )
+                {
+                    pucReplyFrame[ xReplyLength ] = pucRequestFrame[ xReplyLength ];
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC01 == 1 )
+            case SFC_RESTART_COMMUNICATIONS_OPTION:
+            {
+                if( ( usREQUEST_DATA == 0x0000 ) || ( usREQUEST_DATA == MB_CLEAR_COM_EVENT_LOG ) )
+                {
+                    /* INFO: The Modbus specification prescribes here that the
+                     *       serial port must be initialized and restarted, but
+                     *       we don't do that. */
+
+                    vClearDiagnosticCounters();
+
+                    /* Reset the Only Listen Mode. */
+                    bListenOnlyMode = false;
+
+                    if( usREQUEST_DATA == MB_CLEAR_COM_EVENT_LOG )
+                    {
+                        /* INFO: The Modbus specification prescribes here to
+                         *       clear the communication event log, which is not
+                         *       implemented. */
+                    }
+
+                    /* INFO: The Modbus specification prescribes here to perform
+                     *       a device restart, but we skip that. */
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC02 == 1 )
+            case SFC_RETURN_DIAGNOSTIC_REGISTER:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    ucREPLY_DATA_HI = highByte( usDiagnosticRegister );
+                    ucREPLY_DATA_LO =  lowByte( usDiagnosticRegister );
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC03 == 1 )
+            case SFC_CHANGE_ASCII_INPUT_DELIMITER:
+            {
+                if( ( bCheckAsciiInputDelimiter( ( char ) ucREQUEST_INPUT_DELIMITER_HI ) == true ) &&
+                    ( ucREQUEST_INPUT_DELIMITER_LO == 0x00 ) )
+                {
+                    cAsciiInputDelimiter = ( char ) ucREQUEST_INPUT_DELIMITER_HI;
+
+                    ucREPLY_INPUT_DELIMITER_HI = ( uint8_t ) cAsciiInputDelimiter;
+                    ucREPLY_INPUT_DELIMITER_LO = 0x00;
+                }
+                else
+                {
+                    #if( configMB_EXT_EXCEPTION_CODES == 1 )
+                    {
+                        xSetException( MB_SERVER_ILLEGAL_INPUT_DELIMITER );
+                    }
+                    #else
+                    {
+                        xSetException( MB_ILLEGAL_DATA_VALUE );
+                    }
+                    #endif
+
+                    return;
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC04 == 1 )
+            case SFC_FORCE_LISTEN_ONLY_MODE:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    bListenOnlyMode = true;
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC10 == 1 )
+            case SFC_CLEAR_COUNTERS_AND_DIAGNOSTIC_REGISTER:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    vClearDiagnosticCounters();
+                    usDiagnosticRegister = 0x0000;
+
+                    xReplyLength = xRequestLength;
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC11 == 1 )
+            case SFC_RETURN_BUS_MESSAGE_COUNT:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    ucREPLY_DATA_HI = highByte( usBusMessageCount );
+                    ucREPLY_DATA_LO =  lowByte( usBusMessageCount );
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC12 == 1 )
+            case SFC_RETURN_BUS_COMMUNICATION_ERROR_COUNT:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    ucREPLY_DATA_HI = highByte( usBusCommunicationErrorCount );
+                    ucREPLY_DATA_LO =  lowByte( usBusCommunicationErrorCount );
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC13 == 1 )
+            case SFC_RETURN_BUS_EXCEPTION_ERROR_COUNT:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    ucREPLY_DATA_HI = highByte( usServerExceptionErrorCount );
+                    ucREPLY_DATA_LO =  lowByte( usServerExceptionErrorCount );
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC14 == 1 )
+            case SFC_RETURN_SERVER_MESSAGE_COUNT:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    ucREPLY_DATA_HI = highByte( usServerMessageCount );
+                    ucREPLY_DATA_LO =  lowByte( usServerMessageCount );
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC15 == 1 )
+            case SFC_RETURN_SERVER_NO_RESPONSE_COUNT:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    ucREPLY_DATA_HI = highByte( usServerNoResponseCount );
+                    ucREPLY_DATA_LO =  lowByte( usServerNoResponseCount );
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC16 == 1 )
+            case SFC_RETURN_SERVER_NAK_COUNT:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    ucREPLY_DATA_HI = highByte( usServerNAKCount );
+                    ucREPLY_DATA_LO =  lowByte( usServerNAKCount );
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC17 == 1 )
+            case SFC_RETURN_SERVER_BUSY_COUNT:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    ucREPLY_DATA_HI = highByte( usServerBusyCount );
+                    ucREPLY_DATA_LO =  lowByte( usServerBusyCount );
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC18 == 1 )
+            case SFC_RETURN_BUS_CHARACTER_OVERRUN_COUNT:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    ucREPLY_DATA_HI = highByte( usBusCharacterOverrunCount );
+                    ucREPLY_DATA_LO =  lowByte( usBusCharacterOverrunCount );
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+#if( configMB_SFC20 == 1 )
+            case SFC_CLEAR_OVERRUN_COUNTER_AND_FLAG:
+            {
+                if( usREQUEST_DATA == 0x0000 )
+                {
+                    usBusCharacterOverrunCount = 0;
+
+                    /* INFO: The Modbus spec prescribes here to also clear an
+                     *       error flag, but this flag is nowhere specified. */
+                }
+                else
+                {
+                    xSetException( MB_ILLEGAL_DATA_VALUE );
+                }
+
+                break;
+            }
+            /*----------------------------------------------------------------*/
+#endif
+            default:
+            {
+                #if( configMB_EXT_EXCEPTION_CODES == 1 )
+                {
+                    xSetException( MB_SERVER_ILLEGAL_SUB_FUNCTION );
+                }
+                #else
+                {
+                    xSetException( MB_ILLEGAL_FUNCTION );
+                }
+                #endif
+            }
+        }
+
+        if( xStatus == MB_OK )
+        {
+            if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
+            {
+                ( pxAddressMap[ xAddressMapIndex ].callback )();
+            }
+        }
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC08 == 1 )
+
+    void SerialModbusServer::vClearDiagnosticCounters( void )
+    {
+        usBusMessageCount            = 0;
+        usBusCommunicationErrorCount = 0;
+        usServerExceptionErrorCount  = 0;
+        usServerMessageCount         = 0;
+        usServerNoResponseCount      = 0;
+        usServerNAKCount             = 0;
+        usServerBusyCount            = 0;
+        usBusCharacterOverrunCount   = 0;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC08 == 1 )
+
+    uint16_t SerialModbusServer::getDiagnosticRegister( void )
+    {
+        return usDiagnosticRegister;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC08 == 1 )
+
+    bool SerialModbusServer::getDiagnosticRegister( size_t bit )
+    {
+        if( bit <= 15 )
+        {
+            if( bitRead( usDiagnosticRegister, bit ) == 1 )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC08 == 1 )
+
+    bool SerialModbusServer::setDiagnosticRegister( size_t bit )
+    {
+        if( bit <= 15 )
+        {
+            bitSet( usDiagnosticRegister, bit );
+            return true;
+        }
+
+        return false;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC08 == 1 )
+
+    bool SerialModbusServer::clearDiagnosticRegister( size_t bit )
+    {
+        if( bit <= 15 )
+        {
+            bitClear( usDiagnosticRegister, bit );
+            return true;
+        }
+
+        return false;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC08 == 1 )
+
+    void SerialModbusServer::clearDiagnosticRegister( void )
+    {
+        usDiagnosticRegister = 0x0000;
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC16 == 1 )
+
+    void SerialModbusServer::vHandlerFC16( void )
+    {
+        size_t xOffset = 0;
+
+        if( ( usREQUEST_QUANTITY >= 0x0001 ) && ( usREQUEST_QUANTITY <= 0x007B ) )
+        {
+            if( ucREQUEST_BYTE_COUNT_FC16 == ( ( uint8_t ) usREQUEST_QUANTITY * 2 ) )
+            {
+                xOffset = ( size_t ) ( usREQUEST_ADDRESS - pxAddressMap[ xAddressMapIndex ].address );
+
+                if( ( ( size_t ) usREQUEST_QUANTITY + xOffset ) <= pxAddressMap[ xAddressMapIndex ].quantity )
+                {
+                    for( size_t i = 0; i < ( size_t ) usREQUEST_QUANTITY; i++ )
+                    {
+                        ( ( uint16_t * ) pxAddressMap[ xAddressMapIndex ].data )[ i + xOffset ] = usRequestWord( i, 7 );
+                    }
+
+                    ucREPLY_FUNCTION_CODE = ucREQUEST_FUNCTION_CODE;
+                    ucREPLY_ADDRESS_HI    = ucREQUEST_ADDRESS_HI;
+                    ucREPLY_ADDRESS_LO    = ucREQUEST_ADDRESS_LO;
+                    ucREPLY_QUANTITY_HI   = ucREQUEST_QUANTITY_HI;
+                    ucREPLY_QUANTITY_LO   = ucREQUEST_QUANTITY_LO;
+
+                    xReplyLength = 6;
+
+                    if( pxAddressMap[ xAddressMapIndex ].callback != NULL )
+                    {
+                        ( pxAddressMap[ xAddressMapIndex ].callback )();
+                    }
+
+                    return;
+                }
+
+                xSetException( MB_ILLEGAL_DATA_ADDRESS );
+
+                return;
+            }
+        }
+
+        #if( configMB_EXT_EXCEPTION_CODES == 1 )
+        {
+            xSetException( MB_SERVER_ILLEGAL_QUANTITY );
+        }
+        #else
+        {
+            xSetException( MB_ILLEGAL_DATA_VALUE );
+        }
+        #endif
+    }
+
+#endif
 /*----------------------------------------------------------------------------*/
 
 bool SerialModbusServer::bCreateAddress( uint8_t ucId, MB_AddressType_t xAddressType, uint16_t usAddress, size_t xQuantity, MB_Callback_f fCallback )

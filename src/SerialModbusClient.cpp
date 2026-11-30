@@ -673,230 +673,227 @@ MB_Status_t SerialModbusClient::process( void )
 }
 /*----------------------------------------------------------------------------*/
 
-void SerialModbusClient::vHandlerFC03_04( void )
-{
-    size_t xOffset = 0;
+#if( ( configMB_FC03 == 1 ) || ( configMB_FC04 == 1 ) )
 
-    /* Check the reply byte count. */
-    if( ucREPLY_BYTE_COUNT == ( ( uint8_t ) usREQUEST_QUANTITY * 2 ) )
+    void SerialModbusClient::vHandlerFC03_04( void )
     {
-        xOffset = ( size_t ) ( usREQUEST_ADDRESS - pxRequest->address );
+        size_t xOffset = 0;
 
-        for( size_t i = 0; i < ( size_t ) usREQUEST_QUANTITY; i++ )
+        /* Check the reply byte count. */
+        if( ucREPLY_BYTE_COUNT == ( ( uint8_t ) usREQUEST_QUANTITY * 2 ) )
         {
-            ( ( uint16_t * ) pxRequest->data )[ i + xOffset ] = usReplyWord( i );
+            xOffset = ( size_t ) ( usREQUEST_ADDRESS - pxRequest->address );
+
+            for( size_t i = 0; i < ( size_t ) usREQUEST_QUANTITY; i++ )
+            {
+                ( ( uint16_t * ) pxRequest->data )[ i + xOffset ] = usReplyWord( i );
+            }
+
+            if( pxRequest->callback != NULL )
+            {
+                ( pxRequest->callback )();
+            }
         }
+        else
+        {
+            xSetException( MB_ILLEGAL_BYTE_COUNT );
+            vSetState( PROCESSING_ERROR );
+        }
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC05 == 1 )
+
+    void SerialModbusClient::vHandlerFC05( void )
+    {
+        /* Check the reply output address. */
+        if( usREPLY_ADDRESS == usREQUEST_ADDRESS )
+        {
+            /* Check the reply output value. */
+            if( usREPLY_COIL_VALUE == usREQUEST_COIL_VALUE )
+            {
+                if( pxRequest->callback != NULL )
+                {
+                    ( pxRequest->callback )();
+                }
+            }
+            else
+            {
+                xSetException( MB_ILLEGAL_COIL_VALUE );
+                vSetState( PROCESSING_ERROR );
+            }
+        }
+        else
+        {
+            xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
+            vSetState( PROCESSING_ERROR );
+        }
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC06 == 1 )
+
+    void SerialModbusClient::vHandlerFC06( void )
+    {
+        /* Check the reply output address. */
+        if( usREPLY_ADDRESS == usREQUEST_ADDRESS )
+        {
+            /* Check the reply output value. */
+            if( usREPLY_OUTPUT_VALUE == usREQUEST_OUTPUT_VALUE )
+            {
+                if( pxRequest->callback != NULL )
+                {
+                    ( pxRequest->callback )();
+                }
+            }
+            else
+            {
+                xSetException( MB_ILLEGAL_OUTPUT_VALUE );
+                vSetState( PROCESSING_ERROR );
+            }
+        }
+        else
+        {
+            xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
+            vSetState( PROCESSING_ERROR );
+        }
+    }
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC07 == 1 )
+
+    void SerialModbusClient::vHandlerFC07( void )
+    {
+        ( ( uint8_t * ) pxRequest->data )[ 0 ] = ucREPLY_EXCEPTION_STATUS;
 
         if( pxRequest->callback != NULL )
         {
             ( pxRequest->callback )();
         }
     }
-    else
-    {
-        xSetException( MB_ILLEGAL_BYTE_COUNT );
-        vSetState( PROCESSING_ERROR );
-    }
-}
+
+#endif
 /*----------------------------------------------------------------------------*/
 
-void SerialModbusClient::vHandlerFC05( void )
-{
-    /* Check the reply output address. */
-    if( usREPLY_ADDRESS == usREQUEST_ADDRESS )
+#if( configMB_FC08 == 1 )
+
+    void SerialModbusClient::vHandlerFC08( void )
     {
-        /* Check the reply output value. */
-        if( usREPLY_COIL_VALUE == usREQUEST_COIL_VALUE )
+        if( usREPLY_SUB_FUNCTION_CODE == usREQUEST_SUB_FUNCTION_CODE )
         {
-            if( pxRequest->callback != NULL )
+            switch( usREPLY_SUB_FUNCTION_CODE )
             {
-                ( pxRequest->callback )();
-            }
-        }
-        else
-        {
-            xSetException( MB_ILLEGAL_COIL_VALUE );
-            vSetState( PROCESSING_ERROR );
-        }
-    }
-    else
-    {
-        xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
-        vSetState( PROCESSING_ERROR );
-    }
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusClient::vHandlerFC06( void )
-{
-    /* Check the reply output address. */
-    if( usREPLY_ADDRESS == usREQUEST_ADDRESS )
-    {
-        /* Check the reply output value. */
-        if( usREPLY_OUTPUT_VALUE == usREQUEST_OUTPUT_VALUE )
-        {
-            if( pxRequest->callback != NULL )
-            {
-                ( pxRequest->callback )();
-            }
-        }
-        else
-        {
-            xSetException( MB_ILLEGAL_OUTPUT_VALUE );
-            vSetState( PROCESSING_ERROR );
-        }
-    }
-    else
-    {
-        xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
-        vSetState( PROCESSING_ERROR );
-    }
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusClient::vHandlerFC07( void )
-{
-    ( ( uint8_t * ) pxRequest->data )[ 0 ] = ucREPLY_EXCEPTION_STATUS;
-
-    if( pxRequest->callback != NULL )
-    {
-        ( pxRequest->callback )();
-    }
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusClient::vHandlerFC08( void )
-{
-    if( usREPLY_SUB_FUNCTION_CODE == usREQUEST_SUB_FUNCTION_CODE )
-    {
-        switch( usREPLY_SUB_FUNCTION_CODE )
-        {
-            /*----------------------------------------------------------------*/
+                /*------------------------------------------------------------*/
 
 #if( configMB_SFC00 == 1 )
-            case SFC_RETURN_QUERY_DATA:
-            {
-                if( xReplyLength == xRequestLength )
+                case SFC_RETURN_QUERY_DATA:
                 {
-                    for( size_t i = 4; i < xReplyLength - xChecksumLength; i++ )
+                    if( xReplyLength == xRequestLength )
                     {
-                        if( pucReplyFrame[ i ] != pucRequestFrame[ i ] )
+                        for( size_t i = 4; i < xReplyLength - xChecksumLength; i++ )
                         {
-                            xSetException( MB_ILLEGAL_QUERY_DATA );
-                            vSetState( PROCESSING_ERROR );
-                            return;
+                            if( pucReplyFrame[ i ] != pucRequestFrame[ i ] )
+                            {
+                                xSetException( MB_ILLEGAL_QUERY_DATA );
+                                vSetState( PROCESSING_ERROR );
+                                return;
+                            }
                         }
                     }
-                }
-                else
-                {
-                    xSetException( MB_ILLEGAL_QUERY_DATA );
-                    vSetState( PROCESSING_ERROR );
-                    return;
-                }
+                    else
+                    {
+                        xSetException( MB_ILLEGAL_QUERY_DATA );
+                        vSetState( PROCESSING_ERROR );
+                        return;
+                    }
 
-                break;
-            }
-            /*----------------------------------------------------------------*/
+                    break;
+                }
+                /*------------------------------------------------------------*/
 #endif
 #if( configMB_SFC01 == 1 )
-            case SFC_RESTART_COMMUNICATIONS_OPTION:
+                case SFC_RESTART_COMMUNICATIONS_OPTION:
 #endif
 #if( configMB_SFC03 == 1 )
-            case SFC_CHANGE_ASCII_INPUT_DELIMITER:
+                case SFC_CHANGE_ASCII_INPUT_DELIMITER:
 #endif
 #if( configMB_SFC04 == 1 )
-            case SFC_FORCE_LISTEN_ONLY_MODE:
+                case SFC_FORCE_LISTEN_ONLY_MODE:
 #endif
 #if( configMB_SFC10 == 1 )
-            case SFC_CLEAR_COUNTERS_AND_DIAGNOSTIC_REGISTER:
+                case SFC_CLEAR_COUNTERS_AND_DIAGNOSTIC_REGISTER:
 #endif
 #if( configMB_SFC20 == 1 )
-            case SFC_CLEAR_OVERRUN_COUNTER_AND_FLAG:
+                case SFC_CLEAR_OVERRUN_COUNTER_AND_FLAG:
 #endif
 #if( ( configMB_SFC01 == 1 ) || ( configMB_SFC04 == 1 ) || \
-     ( configMB_SFC10 == 1 ) || ( configMB_SFC20 == 1 ) )
-            {
-                if( usREPLY_DATA != usREQUEST_DATA )
+        ( configMB_SFC10 == 1 ) || ( configMB_SFC20 == 1 ) )
                 {
-                    xSetException( MB_ILLEGAL_OUTPUT_VALUE );
-                    vSetState( PROCESSING_ERROR );
-                    return;
-                }
+                    if( usREPLY_DATA != usREQUEST_DATA )
+                    {
+                        xSetException( MB_ILLEGAL_OUTPUT_VALUE );
+                        vSetState( PROCESSING_ERROR );
+                        return;
+                    }
 
-                break;
-            }
-            /*----------------------------------------------------------------*/
+                    break;
+                }
+                /*------------------------------------------------------------*/
 #endif
 #if( configMB_SFC02 == 1 )
-            case SFC_RETURN_DIAGNOSTIC_REGISTER:
+                case SFC_RETURN_DIAGNOSTIC_REGISTER:
 #endif
 #if( configMB_SFC11 == 1 )
-            case SFC_RETURN_BUS_MESSAGE_COUNT:
+                case SFC_RETURN_BUS_MESSAGE_COUNT:
 #endif
 #if( configMB_SFC12 == 1 )
-            case SFC_RETURN_BUS_COMMUNICATION_ERROR_COUNT:
+                case SFC_RETURN_BUS_COMMUNICATION_ERROR_COUNT:
 #endif
 #if( configMB_SFC13 == 1 )
-            case SFC_RETURN_BUS_EXCEPTION_ERROR_COUNT:
+                case SFC_RETURN_BUS_EXCEPTION_ERROR_COUNT:
 #endif
 #if( configMB_SFC14 == 1 )
-            case SFC_RETURN_SERVER_MESSAGE_COUNT:
+                case SFC_RETURN_SERVER_MESSAGE_COUNT:
 #endif
 #if( configMB_SFC15 == 1 )
-            case SFC_RETURN_SERVER_NO_RESPONSE_COUNT:
+                case SFC_RETURN_SERVER_NO_RESPONSE_COUNT:
 #endif
 #if( configMB_SFC16 == 1 )
-            case SFC_RETURN_SERVER_NAK_COUNT:
+                case SFC_RETURN_SERVER_NAK_COUNT:
 #endif
 #if( configMB_SFC17 == 1 )
-            case SFC_RETURN_SERVER_BUSY_COUNT:
+                case SFC_RETURN_SERVER_BUSY_COUNT:
 #endif
 #if( configMB_SFC18 == 1 )
-            case SFC_RETURN_BUS_CHARACTER_OVERRUN_COUNT:
+                case SFC_RETURN_BUS_CHARACTER_OVERRUN_COUNT:
 #endif
 #if( ( configMB_SFC02 == 1 ) || ( configMB_SFC11 == 1 ) || ( configMB_SFC12 == 1 ) || \
      ( configMB_SFC13 == 1 ) || ( configMB_SFC14 == 1 ) || ( configMB_SFC15 == 1 ) || \
      ( configMB_SFC16 == 1 ) || ( configMB_SFC17 == 1 ) || ( configMB_SFC18 == 1 ) )
-            {
-                if( pxRequest->data != NULL )
                 {
-                    ( ( uint16_t * ) pxRequest->data )[ 0 ] = usREPLY_DATA;
+                    if( pxRequest->data != NULL )
+                    {
+                        ( ( uint16_t * ) pxRequest->data )[ 0 ] = usREPLY_DATA;
+                    }
+
+                    break;
                 }
-
-                break;
-            }
-            /*----------------------------------------------------------------*/
+                /*------------------------------------------------------------*/
 #endif
-            default:
-            {
-                xSetException( MB_ILLEGAL_SUB_FUNCTION );
-                vSetState( PROCESSING_ERROR );
-                return;
+                default:
+                {
+                    xSetException( MB_ILLEGAL_SUB_FUNCTION );
+                    vSetState( PROCESSING_ERROR );
+                    return;
+                }
             }
-        }
 
-        if( pxRequest->callback != NULL )
-        {
-            ( pxRequest->callback )();
-        }
-    }
-    else
-    {
-        xSetException( MB_ILLEGAL_REPLY_SUB_FUNCTION );
-        vSetState( PROCESSING_ERROR );
-    }
-}
-/*----------------------------------------------------------------------------*/
-
-void SerialModbusClient::vHandlerFC16( void )
-{
-    /* Check the reply output address. */
-    if( usREPLY_ADDRESS == usREQUEST_ADDRESS )
-    {
-        /* Check the reply output quantity. */
-        if( usREPLY_QUANTITY == usREQUEST_QUANTITY )
-        {
             if( pxRequest->callback != NULL )
             {
                 ( pxRequest->callback )();
@@ -904,16 +901,43 @@ void SerialModbusClient::vHandlerFC16( void )
         }
         else
         {
-            xSetException( MB_ILLEGAL_QUANTITY );
+            xSetException( MB_ILLEGAL_REPLY_SUB_FUNCTION );
             vSetState( PROCESSING_ERROR );
         }
     }
-    else
+
+#endif
+/*----------------------------------------------------------------------------*/
+
+#if( configMB_FC16 == 1 )
+
+    void SerialModbusClient::vHandlerFC16( void )
     {
-        xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
-        vSetState( PROCESSING_ERROR );
+        /* Check the reply output address. */
+        if( usREPLY_ADDRESS == usREQUEST_ADDRESS )
+        {
+            /* Check the reply output quantity. */
+            if( usREPLY_QUANTITY == usREQUEST_QUANTITY )
+            {
+                if( pxRequest->callback != NULL )
+                {
+                    ( pxRequest->callback )();
+                }
+            }
+            else
+            {
+                xSetException( MB_ILLEGAL_QUANTITY );
+                vSetState( PROCESSING_ERROR );
+            }
+        }
+        else
+        {
+            xSetException( MB_ILLEGAL_OUTPUT_ADDRESS );
+            vSetState( PROCESSING_ERROR );
+        }
     }
-}
+
+#endif
 /*----------------------------------------------------------------------------*/
 
 MB_Status_t SerialModbusClient::sendRequest( uint8_t id, MB_FunctionCode_t functionCode, uint16_t address, void * data, size_t size, MB_Callback_f callback )

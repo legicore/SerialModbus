@@ -145,20 +145,24 @@ public:
 
     /* Only for function code 7 (FC_READ_EXCEPTION_STATUS). */
 
-    uint8_t exceptionStatusGet( void );
-    bool exceptionStatusGet( size_t bit );
-    void exceptionStatusSet( uint8_t byte );
-    bool exceptionStatusSet( size_t bit );
-    bool exceptionStatusClear( size_t bit );
-    void exceptionStatusClear( void );
+#if( configMB_FC07 == 1 )
+    uint8_t getExceptionStatus( void );
+    bool getExceptionStatus( size_t bit );
+    void setExceptionStatus( uint8_t byte );
+    bool setExceptionStatus( size_t bit );
+    bool clearExceptionStatus( size_t bit );
+    void clearExceptionStatus( void );
+#endif
 
     /* Only for function code 8 (FC_DIAGNOSTIC). */
 
-    uint16_t diagRegGet( void );
-    bool diagRegGet( size_t bit );
-    bool diagRegSet( size_t bit );
-    bool diagRegClear( size_t bit );
-    void diagRegClear( void );
+#if( configMB_FC08 == 1 )
+    uint16_t getDiagnosticRegister( void );
+    bool getDiagnosticRegister( size_t bit );
+    bool setDiagnosticRegister( size_t bit );
+    bool clearDiagnosticRegister( size_t bit );
+    void clearDiagnosticRegister( void );
+#endif
 
     /* Simplified API functions. */
 
@@ -208,8 +212,8 @@ private:
     void vHandlerFC05( void );
     void vHandlerFC06( void );
     void vHandlerFC07( void );
-    void vHandlerFC16( void );
     void vHandlerFC08( void );
+    void vHandlerFC16( void );
     uint8_t ucExceptionStatus;
     void vClearDiagnosticCounters( void );
     uint16_t usBusMessageCount;

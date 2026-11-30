@@ -49,9 +49,9 @@ Download the **.zip* file from GitHub and unzip it. Since this is a Arduino libr
 The header file `SerialModbusConfig.h` holds serveral defines to configure the function of the library.
 
 ```C++
-#define configMB_MODE_RTU               1
-#define configMB_MODE_ASCII             2
-#define configMB_MODE                   configMB_MODE_RTU
+#define MB_MODE_RTU                     1
+#define MB_MODE_ASCII                   2
+#define configMB_MODE                   MB_MODE_RTU
 
 #define configMB_FRAME_LEN_MIN          3
 #define configMB_FRAME_LEN_MAX          64

@@ -35,6 +35,7 @@ getInterFrameDelay	KEYWORD2
 setInterCharacterTimeout	KEYWORD2
 setInterFrameDelay	KEYWORD2
 setAsciiInputDelimiter	KEYWORD2
+getAsciiInputDelimiter	KEYWORD2
 
 setRequest	KEYWORD2
 process	KEYWORD2
@@ -55,9 +56,9 @@ resetAddressMap	KEYWORD2
 getAddressMap	KEYWORD2
 checkAddressMap	KEYWORD2
 
-diagRegGet	KEYWORD2
-diagRegSet	KEYWORD2
-diagRegClear	KEYWORD2
+getDiagnosticRegister	KEYWORD2
+setDiagnosticRegister	KEYWORD2
+clearDiagnosticRegister	KEYWORD2
 
 createCoils	KEYWORD2
 getCoil	KEYWORD2
